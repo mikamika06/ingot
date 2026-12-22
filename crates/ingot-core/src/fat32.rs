@@ -29,6 +29,19 @@ pub struct FatInput {
     pub time: Option<SystemTime>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FatOptions {
+    pub gpt: bool,
+    pub bios_boot: bool,
+    pub cluster: Option<u32>,
+}
+
+pub fn cluster_choices(disk_size: u64, block_size: u32, gpt: bool) -> (Vec<u32>, Option<u32>) {
+    let list = geometry::valid_clusters(disk_size, block_size, gpt);
+    let default = geometry::compute_with(disk_size, block_size, gpt, None).ok().map(|g| g.cluster_size);
+    (list, default)
+}
+
 #[derive(Clone)]
 pub struct FatLayout {
     pub disk_size: u64,
@@ -47,6 +60,9 @@ pub struct FatLayout {
     pub label: String,
     pub write_len: u64,
     pub tail_wipe: Option<(u64, u64)>,
+    pub extra: Vec<(u64, crate::flash::Fill)>,
+    pub gpt: bool,
+    pub bios_boot: bool,
     plan: Arc<Planned>,
 }
 
@@ -153,6 +169,15 @@ fn digest(input: &FatInput, stamp: Stamp, disk_size: u64) -> (u32, u32) {
 }
 
 pub fn plan(input: &FatInput, disk_size: u64, block_size: u32) -> Result<FatLayout, Error> {
+    plan_with(input, disk_size, block_size, FatOptions::default())
+}
+
+pub fn plan_with(input: &FatInput, disk_size: u64, block_size: u32, opts: FatOptions) -> Result<FatLayout, Error> {
+    if opts.bios_boot && (block_size != 512 || opts.gpt) {
+        return Err(Error::Image(
+            "BIOS boot code needs an MBR partition table and a drive with 512-byte sectors; choose UEFI for this drive.".into(),
+        ));
+    }
     for f in &input.files {
         if f.size > MAX_FILE_SIZE {
             return Err(Error::Image(format!(
@@ -161,7 +186,7 @@ pub fn plan(input: &FatInput, disk_size: u64, block_size: u32) -> Result<FatLayo
             )));
         }
     }
-    let geo = geometry::compute(disk_size, block_size)?;
+    let geo = geometry::compute_with(disk_size, block_size, opts.gpt, opts.cluster)?;
     let tree = Tree::build(&input.dirs, &input.files)?;
     let stamp = dos_stamp(input.time.unwrap_or_else(SystemTime::now));
     let label = names::volume_label(&input.label);
@@ -177,16 +202,29 @@ pub fn plan(input: &FatInput, disk_size: u64, block_size: u32) -> Result<FatLayo
     let next_free = if free > 0 { placed.next_free } else { u32::MAX };
     let (volume_id, disk_signature) = digest(input, stamp, disk_size);
     let label_bytes = label.unwrap_or(*b"NO NAME    ");
-    let mbr = geometry::mbr(&geo, disk_signature);
-    let boot = geometry::boot_sector(&geo, volume_id, &label_bytes);
+    let label_text = label.map(|l| String::from_utf8_lossy(&l).trim_end().to_string()).unwrap_or_default();
+    let mut extra = Vec::new();
+    let mut tail_end = disk_size;
+    let mbr = if opts.gpt {
+        let name = if label_text.is_empty() { "Main Data Partition".to_string() } else { label_text.clone() };
+        let g = geometry::gpt(&geo, disk_size, (volume_id as u64) << 32 | disk_signature as u64, &name);
+        tail_end = g.backup_offset;
+        extra.push((g.backup_offset, crate::flash::bytes(g.backup)));
+        g.head
+    } else {
+        geometry::mbr(&geo, disk_signature, opts.bios_boot)
+    };
+    let mut boot = geometry::boot_sector(&geo, volume_id, &label_bytes);
+    if opts.bios_boot {
+        geometry::add_bios_code(&mut boot);
+    }
     let info = geometry::fs_info(&geo, free, next_free);
-    let reserved = geometry::reserved_region(&geo, &boot, &info);
+    let reserved = geometry::reserved_region(&geo, &boot, &info, opts.bios_boot);
     let segments = Planned::segments(&geo, mbr.len() as u64, placed.dir_bytes.len() as u64, &placed.files);
     let write_len = segments.last().map(|s| s.start + s.len).unwrap_or(0);
     let bs = geo.block_size as u64;
-    let wipe_start = (disk_size.saturating_sub(TAIL_WIPE) / bs * bs).max(write_len.div_ceil(bs) * bs);
-    let tail_wipe = (wipe_start < disk_size).then_some((wipe_start, disk_size - wipe_start));
-    let label_text = label.map(|l| String::from_utf8_lossy(&l).trim_end().to_string()).unwrap_or_default();
+    let wipe_start = (tail_end.saturating_sub(TAIL_WIPE) / bs * bs).max(write_len.div_ceil(bs) * bs);
+    let tail_wipe = (wipe_start < tail_end).then_some((wipe_start, tail_end - wipe_start));
     let plan = Planned {
         mbr,
         reserved,
@@ -215,6 +253,9 @@ pub fn plan(input: &FatInput, disk_size: u64, block_size: u32) -> Result<FatLayo
         label: label_text,
         write_len,
         tail_wipe,
+        extra,
+        gpt: opts.gpt,
+        bios_boot: opts.bios_boot,
         plan: Arc::new(plan),
     })
 }

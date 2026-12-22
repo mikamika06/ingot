@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::error::Error;
 use crate::flash;
-use crate::fat32::{self, FatFile, FatInput, FatLayout};
+use crate::fat32::{self, FatFile, FatInput, FatLayout, FatOptions};
 use crate::iso::{self, IsoFile, IsoMode, IsoTree, WinArch};
 use crate::unattend::{self, WindowsSetupOptions};
 use crate::wim;
@@ -148,9 +148,16 @@ pub(crate) fn temp_base() -> PathBuf {
     std::env::var_os("INGOT_TMPDIR").map(PathBuf::from).unwrap_or_else(std::env::temp_dir)
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WinLayout {
+    pub fat: FatOptions,
+    pub label: Option<String>,
+}
+
 pub(crate) fn prepare(
     win: &WindowsIso,
     setup: &WindowsSetupOptions,
+    layout: &WinLayout,
     disk_size: u64,
     block_size: u32,
     progress: &mut dyn FnMut(&str, u64, u64),
@@ -211,9 +218,19 @@ pub(crate) fn prepare(
         temp = Some(dir);
     }
 
-    let input = FatInput { label: win.label.clone(), files, dirs: win.tree.dirs.clone(), time: None };
-    let layout = fat32::plan(&input, disk_size, block_size)?;
-    Ok(Prepared { layout, input, sources, iso, _temp: temp })
+    let label = layout.label.clone().filter(|l| !l.trim().is_empty()).unwrap_or_else(|| win.label.clone());
+    let input = FatInput { label, files, dirs: win.tree.dirs.clone(), time: None };
+    let planned = fat32::plan_with(&input, disk_size, block_size, layout.fat)?;
+    crate::log!(
+        "FAT32 layout: {} partition at {} MiB, {} bytes per cluster, {} clusters, label \"{}\"{}",
+        if planned.gpt { "GPT" } else { "MBR" },
+        planned.partition_offset >> 20,
+        planned.cluster_size,
+        planned.clusters,
+        planned.label,
+        if planned.bios_boot { ", BIOS boot code installed" } else { "" }
+    );
+    Ok(Prepared { layout: planned, input, sources, iso, _temp: temp })
 }
 
 fn split_policy() -> (bool, u64) {
@@ -287,6 +304,20 @@ pub fn flash_windows(
     cancel: &AtomicBool,
     on_progress: &mut dyn FnMut(&flash::Progress),
 ) -> Result<flash::Report, Error> {
+    flash_windows_with(win, setup, &WinLayout::default(), dest, opts, cancel, on_progress)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn flash_windows_with(
+    win: &WindowsIso,
+    setup: &WindowsSetupOptions,
+    layout: &WinLayout,
+    dest: &flash::Destination,
+    opts: &flash::FlashOptions,
+    cancel: &AtomicBool,
+    on_progress: &mut dyn FnMut(&flash::Progress),
+) -> Result<flash::Report, Error> {
+    crate::log!("Windows image {} ({}, {} bytes of files, {} is {} bytes)", win.display_name(), win.arch_label(), win.data_size, win.install_image, win.install_size);
     let mut tracker = flash::Tracker::new(on_progress);
     tracker.phase(flash::Phase::Preparing);
     let (disk_size, block) = match dest {
@@ -309,7 +340,7 @@ pub fn flash_windows(
         let f = if total > 0 { done as f64 / total as f64 } else { 0.0 };
         tracker.tick(done, Some(total), lo + (hi - lo) * f, false);
     };
-    let prepared = prepare(win, setup, disk_size, block, &mut on_prep, cancel)?;
+    let prepared = prepare(win, setup, layout, disk_size, block, &mut on_prep, cancel)?;
     if cancel.load(Ordering::Relaxed) {
         return Err(Error::Cancelled);
     }
@@ -318,7 +349,7 @@ pub fn flash_windows(
     let opened = flash::open_target(dest, &sources, &win.display_name(), Some(write_len), Some(disk_size), opts, cancel, &mut tracker)?;
     let (reader, layout, hold) = prepared.into_reader();
     let counter = crate::image::Counter::default();
-    let payload = flash::Payload { reader, consumed: &counter, source_total: write_len, image_total: Some(write_len), tail: layout.tail_wipe };
+    let payload = flash::Payload { reader, consumed: &counter, source_total: write_len, image_total: Some(write_len), tail: layout.tail_wipe, extra: layout.extra.clone() };
     let report = flash::write_and_finish(opened, dest, payload, opts, cancel, &mut tracker);
     drop(hold);
     report

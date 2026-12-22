@@ -88,7 +88,47 @@ fn too_small(disk_size: u64, ss: u64, clusters: u64) -> Error {
     ))
 }
 
+pub(super) const GPT_ENTRIES_BYTES: u64 = 128 * 128;
+
+pub(super) fn gpt_reserved_tail(ss: u64) -> u64 {
+    GPT_ENTRIES_BYTES + ss
+}
+
+pub(super) fn partition_end(disk_size: u64, ss: u64, gpt: bool) -> u64 {
+    if gpt {
+        let usable = disk_size.saturating_sub(gpt_reserved_tail(ss)) / ss * ss;
+        if usable > PARTITION_OFFSET + MIB { usable / MIB * MIB } else { usable }
+    } else {
+        disk_size.min(MBR_LIMIT) / ss * ss
+    }
+}
+
+pub(super) fn valid_clusters(disk_size: u64, block_size: u32, gpt: bool) -> Vec<u32> {
+    let ss = block_size as u64;
+    let end = partition_end(disk_size, ss, gpt);
+    if end <= PARTITION_OFFSET {
+        return Vec::new();
+    }
+    let sectors = (end - PARTITION_OFFSET) / ss;
+    let mut out = Vec::new();
+    let mut cs = ss;
+    while cs <= MAX_CLUSTER_BYTES {
+        if let Some(f) = fit(PARTITION_OFFSET, sectors, ss, cs) {
+            if (MIN_CLUSTERS..=MAX_CLUSTERS).contains(&f.clusters) {
+                out.push(cs as u32);
+            }
+        }
+        cs *= 2;
+    }
+    out
+}
+
+#[cfg(test)]
 pub(super) fn compute(disk_size: u64, block_size: u32) -> Result<Geometry, Error> {
+    compute_with(disk_size, block_size, false, None)
+}
+
+pub(super) fn compute_with(disk_size: u64, block_size: u32, gpt: bool, cluster: Option<u32>) -> Result<Geometry, Error> {
     if block_size != 512 && block_size != 4096 {
         return Err(Error::Image(format!(
             "The drive reports {block_size}-byte blocks; the FAT32 writer supports only 512- and 4096-byte blocks."
@@ -100,21 +140,41 @@ pub(super) fn compute(disk_size: u64, block_size: u32) -> Result<Geometry, Error
             "The drive size ({disk_size} bytes) is not a whole number of {block_size}-byte blocks."
         )));
     }
-    let end = disk_size.min(MBR_LIMIT) / ss * ss;
+    let end = partition_end(disk_size, ss, gpt);
     if end <= PARTITION_OFFSET {
         return Err(too_small(disk_size, ss, 0));
     }
     let partition_size = end - PARTITION_OFFSET;
     let sectors = partition_size / ss;
-    let mut cs = default_cluster(partition_size).max(ss);
-    let mut got = fit(PARTITION_OFFSET, sectors, ss, cs);
-    while cs > ss && got.as_ref().is_none_or(|f| f.clusters < MIN_CLUSTERS) {
-        cs /= 2;
+    let mut cs;
+    let mut got;
+    if let Some(want) = cluster {
+        let want = want as u64;
+        if !want.is_power_of_two() || want < ss || want > MAX_CLUSTER_BYTES {
+            return Err(Error::Image(format!(
+                "A FAT32 cluster must be a power of two from {ss} bytes to 64 KB; {want} bytes is not allowed."
+            )));
+        }
+        cs = want;
         got = fit(PARTITION_OFFSET, sectors, ss, cs);
-    }
-    while cs < MAX_CLUSTER_BYTES && got.as_ref().is_some_and(|f| f.clusters > MAX_CLUSTERS) {
-        cs *= 2;
+        if got.as_ref().is_none_or(|f| !(MIN_CLUSTERS..=MAX_CLUSTERS).contains(&f.clusters)) {
+            return Err(Error::Image(format!(
+                "{} clusters do not fit FAT32's limits on a {} drive; choose another cluster size.",
+                crate::human_bytes(want),
+                crate::human_bytes(disk_size)
+            )));
+        }
+    } else {
+        cs = default_cluster(partition_size).max(ss);
         got = fit(PARTITION_OFFSET, sectors, ss, cs);
+        while cs > ss && got.as_ref().is_none_or(|f| f.clusters < MIN_CLUSTERS) {
+            cs /= 2;
+            got = fit(PARTITION_OFFSET, sectors, ss, cs);
+        }
+        while cs < MAX_CLUSTER_BYTES && got.as_ref().is_some_and(|f| f.clusters > MAX_CLUSTERS) {
+            cs *= 2;
+            got = fit(PARTITION_OFFSET, sectors, ss, cs);
+        }
     }
     let f = match got {
         Some(f) if f.clusters < MIN_CLUSTERS => return Err(too_small(disk_size, ss, f.clusters)),
@@ -141,18 +201,20 @@ pub(super) fn compute(disk_size: u64, block_size: u32) -> Result<Geometry, Error
 }
 
 fn chs(lba: u64) -> [u8; 3] {
-    let c = lba / (255 * 63);
-    if c > 1023 {
-        return [0xfe, 0xff, 0xff];
-    }
-    let h = (lba / 63) % 255;
-    let s = lba % 63 + 1;
-    [h as u8, (s as u8) | ((c >> 2) as u8 & 0xc0), c as u8]
+    crate::parttable::chs(lba)
 }
 
-pub(super) fn mbr(g: &Geometry, signature: u32) -> Vec<u8> {
+pub(super) const MBR_CODE: &[u8; 440] = include_bytes!("../../boot/mbr.bin");
+pub(super) const VBR_CODE: &[u8; 1536] = include_bytes!("../../boot/fat32.bin");
+pub(super) const STAGE2_SECTOR: usize = 2;
+
+pub(super) fn mbr(g: &Geometry, signature: u32, bios: bool) -> Vec<u8> {
     let mut m = vec![0u8; 512];
-    m[..5].copy_from_slice(&[0xcd, 0x18, 0xf4, 0xeb, 0xfd]);
+    if bios {
+        m[..440].copy_from_slice(MBR_CODE);
+    } else {
+        m[..5].copy_from_slice(&[0xcd, 0x18, 0xf4, 0xeb, 0xfd]);
+    }
     m[440..444].copy_from_slice(&signature.to_le_bytes());
     let bs = g.block_size as u64;
     let start = g.partition_offset / bs;
@@ -167,6 +229,18 @@ pub(super) fn mbr(g: &Geometry, signature: u32) -> Vec<u8> {
     m[510] = 0x55;
     m[511] = 0xaa;
     m
+}
+
+pub(super) fn gpt(g: &Geometry, disk_size: u64, seed: u64, name: &str) -> crate::parttable::Gpt {
+    let ss = g.block_size as u64;
+    let start = g.partition_offset / ss;
+    let last = start + g.partition_size / ss - 1;
+    crate::parttable::gpt(
+        disk_size,
+        ss,
+        seed,
+        &[crate::parttable::GptPart { type_guid: crate::parttable::BASIC_DATA, first: start, last, name, attributes: 0 }],
+    )
 }
 
 pub(super) fn boot_sector(g: &Geometry, volume_id: u32, label: &[u8; 11]) -> Vec<u8> {
@@ -208,13 +282,20 @@ pub(super) fn fs_info(g: &Geometry, free: u32, next_free: u32) -> Vec<u8> {
     b
 }
 
-pub(super) fn reserved_region(g: &Geometry, boot: &[u8], info: &[u8]) -> Vec<u8> {
+pub(super) fn add_bios_code(boot: &mut [u8]) {
+    boot[90..510].copy_from_slice(&VBR_CODE[90..510]);
+}
+
+pub(super) fn reserved_region(g: &Geometry, boot: &[u8], info: &[u8], bios: bool) -> Vec<u8> {
     let ss = g.sector_size as usize;
     let mut r = vec![0u8; g.reserved_sectors as usize * ss];
     for (sector, data) in
         [(0, boot), (FS_INFO_SECTOR, info), (BACKUP_BOOT_SECTOR, boot), (BACKUP_BOOT_SECTOR + 1, info)]
     {
         r[sector * ss..(sector + 1) * ss].copy_from_slice(data);
+    }
+    if bios {
+        r[STAGE2_SECTOR * ss..STAGE2_SECTOR * ss + 1024].copy_from_slice(&VBR_CODE[512..1536]);
     }
     r
 }

@@ -261,7 +261,7 @@ pub(crate) fn image_err(fs: &str, msg: impl std::fmt::Display) -> Error {
     Error::Image(format!("The {fs} file system in this ISO image is damaged or unsupported: {msg}."))
 }
 
-pub(crate) struct Image<'a> {
+pub struct Image<'a> {
     pub file: &'a File,
     pub len: u64,
 }

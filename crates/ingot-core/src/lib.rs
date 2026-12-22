@@ -2,8 +2,11 @@ pub mod access;
 mod buf;
 pub mod download;
 mod error;
+pub mod exfat;
+pub mod ext4;
 pub mod fat32;
 pub mod flash;
+pub mod format;
 pub mod guard;
 pub mod image;
 pub mod iso;
@@ -11,6 +14,7 @@ pub mod job;
 pub mod live;
 #[macro_use]
 pub mod log;
+pub mod parttable;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]

@@ -47,7 +47,8 @@ fn refuse_device_path(path: &Path) -> Result<(), Error> {
         Err(Error::Refused(guard::Refusal { device: path.display().to_string(), reasons: vec![why.to_string()] }))
     };
     let text = path.to_string_lossy();
-    if text.starts_with("/dev/") || text == "/dev" {
+    let shm = |t: &str| t.starts_with("/dev/shm/") && !t.contains("/../");
+    if (text.starts_with("/dev/") || text == "/dev") && !shm(&text) {
         return refuse("device paths must be chosen as drives, not as files");
     }
     let absolute = if path.is_absolute() {
@@ -57,7 +58,7 @@ fn refuse_device_path(path: &Path) -> Result<(), Error> {
     };
     if let Some(parent) = absolute.parent() {
         if let Ok(real) = parent.canonicalize() {
-            if real.starts_with("/dev") {
+            if real.starts_with("/dev") && !real.starts_with("/dev/shm") {
                 return refuse("the output folder is the device folder");
             }
         }
@@ -455,7 +456,7 @@ pub(crate) fn open_target(
 ) -> Result<Opened, Error> {
     match dest {
         Destination::File(path) => {
-            let out = open_file_target(path, sources[0])?;
+            let out = open_file_target(path, sources.first().copied().unwrap_or(Path::new("")))?;
             if let Some(size) = file_size {
                 out.set_len(size).map_err(|e| Error::io("Cannot size the output file", e))?;
                 return Ok(Opened { out, capacity: Some(size), block: 512, device: None });
@@ -529,6 +530,96 @@ pub(crate) struct Payload<'a> {
     pub source_total: u64,
     pub image_total: Option<u64>,
     pub tail: Option<(u64, u64)>,
+    pub extra: Vec<(u64, Fill)>,
+}
+
+#[derive(Clone, Debug)]
+pub enum Fill {
+    Bytes(std::sync::Arc<Vec<u8>>),
+    Zero(u64),
+}
+
+impl Fill {
+    pub fn len(&self) -> u64 {
+        match self {
+            Fill::Bytes(b) => b.len() as u64,
+            Fill::Zero(n) => *n,
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+pub fn bytes(data: Vec<u8>) -> Fill {
+    Fill::Bytes(std::sync::Arc::new(data))
+}
+
+fn write_extra(out: &File, extra: &[(u64, Fill)], written: u64, capacity: Option<u64>, block: usize) -> Result<(), Error> {
+    for (off, fill) in extra {
+        let end = off + fill.len();
+        if *off < round_up(written as usize, block) as u64 || capacity.is_some_and(|c| end > c) || off % block as u64 != 0 {
+            return Err(Error::System("internal error: an extra write does not fit after the written data".into()));
+        }
+        match fill {
+            Fill::Bytes(data) => {
+                let mut buf = AlignedBuf::new(data.len().div_ceil(block) * block);
+                buf.as_mut_slice()[..data.len()].copy_from_slice(data);
+                out.write_all_at(&buf.as_slice()[..data.len()], *off).map_err(|e| Error::WriteFailed { offset: *off, source: e })?;
+            }
+            Fill::Zero(n) => zero_range(out, *off, *n, block, false)?,
+        }
+    }
+    Ok(())
+}
+
+fn verify_extra(out: &File, extra: &[(u64, Fill)], block: usize) -> Result<(), Error> {
+    for (off, fill) in extra {
+        match fill {
+            Fill::Bytes(data) => {
+                let mut buf = AlignedBuf::new(data.len().div_ceil(block) * block);
+                out.read_exact_at(&mut buf.as_mut_slice()[..data.len()], *off)
+                    .map_err(|e| Error::ReadBackFailed { offset: *off, source: e })?;
+                if buf.as_slice()[..data.len()] != data[..] {
+                    return Err(Error::VerifyMismatch { offset: *off, length: data.len() as u64 });
+                }
+            }
+            Fill::Zero(n) => zero_range(out, *off, *n, block, true)?,
+        }
+    }
+    Ok(())
+}
+
+pub(crate) struct PatchReader {
+    inner: Box<dyn Read + Send>,
+    patches: Vec<(u64, Vec<u8>)>,
+    pos: u64,
+}
+
+impl PatchReader {
+    pub(crate) fn new(inner: Box<dyn Read + Send>, mut patches: Vec<(u64, Vec<u8>)>) -> PatchReader {
+        patches.sort_by_key(|p| p.0);
+        PatchReader { inner, patches, pos: 0 }
+    }
+}
+
+impl Read for PatchReader {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        let (lo, hi) = (self.pos, self.pos + n as u64);
+        for (off, data) in &self.patches {
+            let (a, b) = (*off, off + data.len() as u64);
+            if b <= lo || a >= hi {
+                continue;
+            }
+            let s = a.max(lo);
+            let e = b.min(hi);
+            buf[(s - lo) as usize..(e - lo) as usize].copy_from_slice(&data[(s - a) as usize..(e - a) as usize]);
+        }
+        self.pos = hi;
+        Ok(n)
+    }
 }
 
 pub(crate) fn write_and_finish(
@@ -557,6 +648,10 @@ pub(crate) fn write_and_finish(
         }
         zero_range(&out, start, len, block, false)?;
     }
+    if !payload.extra.is_empty() {
+        crate::log!("Writing {} extra region(s) after the main data", payload.extra.len());
+        write_extra(&out, &payload.extra, written.bytes, capacity, block)?;
+    }
 
     tracker.phase(Phase::Syncing);
     if device.is_some() {
@@ -574,6 +669,7 @@ pub(crate) fn write_and_finish(
         if let Some((start, len)) = tail {
             zero_range(&out, start, len, block, true)?;
         }
+        verify_extra(&out, &payload.extra, block)?;
         verify_secs = Some(t1.elapsed().as_secs_f64());
     }
     drop(plan);
@@ -629,6 +725,7 @@ pub fn flash(
         source_total: image.source_total(),
         image_total: image.image_size,
         tail: None,
+        extra: Vec::new(),
     };
     write_and_finish(opened, dest, payload, opts, cancel, &mut tracker)
 }
