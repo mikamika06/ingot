@@ -1,10 +1,16 @@
+pub mod access;
 mod buf;
+pub mod download;
 mod error;
 pub mod fat32;
 pub mod flash;
 pub mod guard;
 pub mod image;
 pub mod iso;
+pub mod job;
+pub mod live;
+#[macro_use]
+pub mod log;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
