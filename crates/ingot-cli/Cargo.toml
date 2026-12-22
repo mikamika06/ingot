@@ -1,0 +1,9 @@
+[package]
+name = "ingot"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ingot-core = { version = "0.1.0", path = "../ingot-core" }
+libc = "0.2.192"

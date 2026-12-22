@@ -1,0 +1,516 @@
+{
+  "anchors": [
+    {
+      "label": "the running system (/)",
+      "may_be_fuse": false,
+      "may_be_missing": false,
+      "path": "/"
+    },
+    {
+      "label": "the system folder /boot",
+      "may_be_fuse": false,
+      "may_be_missing": true,
+      "path": "/boot"
+    },
+    {
+      "label": "the system folder /boot/efi",
+      "may_be_fuse": false,
+      "may_be_missing": true,
+      "path": "/boot/efi"
+    },
+    {
+      "label": "the system folder /efi",
+      "may_be_fuse": false,
+      "may_be_missing": true,
+      "path": "/efi"
+    },
+    {
+      "label": "the system folder /usr",
+      "may_be_fuse": false,
+      "may_be_missing": true,
+      "path": "/usr"
+    },
+    {
+      "label": "the system folder /var",
+      "may_be_fuse": false,
+      "may_be_missing": true,
+      "path": "/var"
+    },
+    {
+      "label": "the system folder /home",
+      "may_be_fuse": false,
+      "may_be_missing": true,
+      "path": "/home"
+    },
+    {
+      "label": "your home folder",
+      "may_be_fuse": false,
+      "may_be_missing": true,
+      "path": "/root"
+    },
+    {
+      "label": "this program",
+      "may_be_fuse": false,
+      "may_be_missing": false,
+      "path": "/proc/self/exe"
+    }
+  ],
+  "lsblk": {
+    "blockdevices": [
+      {
+        "children": [
+          {
+            "fstype": null,
+            "hotplug": false,
+            "kname": "nvme0n1p1",
+            "label": null,
+            "log-sec": 512,
+            "maj:min": "259:1",
+            "model": null,
+            "name": "nvme0n1p1",
+            "pkname": "nvme0n1",
+            "rm": false,
+            "ro": false,
+            "serial": null,
+            "size": 1127219200,
+            "tran": "nvme",
+            "type": "part",
+            "uuid": null,
+            "vendor": null
+          },
+          {
+            "fstype": null,
+            "hotplug": false,
+            "kname": "nvme0n1p2",
+            "label": null,
+            "log-sec": 512,
+            "maj:min": "259:2",
+            "model": null,
+            "name": "nvme0n1p2",
+            "pkname": "nvme0n1",
+            "rm": false,
+            "ro": false,
+            "serial": null,
+            "size": 107374182400,
+            "tran": "nvme",
+            "type": "part",
+            "uuid": null,
+            "vendor": null
+          },
+          {
+            "fstype": null,
+            "hotplug": false,
+            "kname": "nvme0n1p3",
+            "label": null,
+            "log-sec": 512,
+            "maj:min": "259:3",
+            "model": null,
+            "name": "nvme0n1p3",
+            "pkname": "nvme0n1",
+            "rm": false,
+            "ro": false,
+            "serial": null,
+            "size": 1891896394240,
+            "tran": "nvme",
+            "type": "part",
+            "uuid": null,
+            "vendor": null
+          }
+        ],
+        "fstype": null,
+        "hotplug": false,
+        "kname": "nvme0n1",
+        "label": null,
+        "log-sec": 512,
+        "maj:min": "259:0",
+        "model": "KINGSTON SFYRD2000G                     ",
+        "name": "nvme0n1",
+        "pkname": null,
+        "rm": false,
+        "ro": false,
+        "serial": "0000000000000000",
+        "size": 2000398934016,
+        "tran": "nvme",
+        "type": "disk",
+        "uuid": null,
+        "vendor": null
+      }
+    ]
+  },
+  "mountinfo": [
+    "436 368 0:48 / / rw,relatime - overlay overlay rw,lowerdir=/var/lib/docker/overlay2/l/C7KI4RMI7PGALCK3DGYMJXTI5M:/var/lib/docker/overlay2/l/QVZF3PM7YUVKD5MOISDZJA6B3F:/var/lib/docker/overlay2/l/QLEDCEJFV24GKPXFSTAPADSZYZ:/var/lib/docker/overlay2/l/VBRON25VAUUFNB3ZSBHKHLTVHF:/var/lib/docker/overlay2/l/UL2TC2SGWTXCCNDF2KIWWWBJBV:/var/lib/docker/overlay2/l/WXYWFPG4S2275HU4ON2YQJGHW2:/var/lib/docker/overlay2/l/QBCAEKT65DUTZ7PJ4PVLSKMGOT,upperdir=/var/lib/docker/overlay2/eeb47c364baa824758879d592ba85873bf812be9ad4d9e512f9c562429745c5f/diff,workdir=/var/lib/docker/overlay2/eeb47c364baa824758879d592ba85873bf812be9ad4d9e512f9c562429745c5f/work,nouserxattr",
+    "438 436 0:76 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
+    "439 436 0:77 / /dev rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+    "440 436 0:78 / /sys ro,nosuid,nodev,noexec,relatime - sysfs sysfs ro",
+    "442 439 0:79 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,gid=5,mode=620,ptmxmode=666",
+    "443 439 0:73 / /dev/mqueue rw,nosuid,nodev,noexec,relatime - mqueue mqueue rw",
+    "444 439 0:80 / /dev/shm rw,nosuid,nodev,noexec,relatime - tmpfs shm rw,size=65011712k,inode64",
+    "445 436 259:3 /containers/914d4ed4ad84931c78c358f5f15bb96a59fe508415c4d6fb85604fcabee7855f/resolv.conf /etc/resolv.conf rw,relatime - xfs /dev/nvme0n1p3 rw,attr2,inode64,logbufs=8,logbsize=32k,prjquota",
+    "446 436 259:3 /containers/914d4ed4ad84931c78c358f5f15bb96a59fe508415c4d6fb85604fcabee7855f/hostname /etc/hostname rw,relatime - xfs /dev/nvme0n1p3 rw,attr2,inode64,logbufs=8,logbsize=32k,prjquota",
+    "448 436 259:3 /containers/914d4ed4ad84931c78c358f5f15bb96a59fe508415c4d6fb85604fcabee7855f/hosts /etc/hosts rw,relatime - xfs /dev/nvme0n1p3 rw,attr2,inode64,logbufs=8,logbsize=32k,prjquota",
+    "449 440 0:30 / /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime - cgroup2 cgroup rw,nsdelegate,memory_recursiveprot",
+    "450 436 0:26 /nvidia-persistenced/socket /run/nvidia-persistenced/socket rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=52797024k,mode=755,inode64",
+    "451 436 259:2 /usr/bin/nvidia-cuda-mps-control /usr/bin/nvidia-cuda-mps-control ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "452 436 259:2 /usr/bin/nvidia-cuda-mps-server /usr/bin/nvidia-cuda-mps-server ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "453 436 259:2 /usr/bin/nvidia-debugdump /usr/bin/nvidia-debugdump ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "454 436 259:2 /usr/bin/nvidia-persistenced /usr/bin/nvidia-persistenced ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "455 436 259:2 /usr/bin/nvidia-smi /usr/bin/nvidia-smi ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "456 436 259:2 /usr/bin/nvidia-xconfig /usr/bin/nvidia-xconfig ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "457 436 259:2 /etc/OpenCL/vendors/nvidia.icd /etc/OpenCL/vendors/nvidia.icd ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "459 436 259:2 /usr/share/vulkan/icd.d/nvidia_icd.json /etc/vulkan/icd.d/nvidia_icd.json ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "460 436 259:2 /usr/share/vulkan/implicit_layer.d/nvidia_layers.json /etc/vulkan/implicit_layer.d/nvidia_layers.json ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "461 436 259:2 /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.595.91.07 /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "463 436 259:2 /usr/lib/x86_64-linux-gnu/libGLESv1_CM_nvidia.so.595.91.07 /usr/lib/x86_64-linux-gnu/libGLESv1_CM_nvidia.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "464 436 259:2 /usr/lib/x86_64-linux-gnu/libGLESv2_nvidia.so.595.91.07 /usr/lib/x86_64-linux-gnu/libGLESv2_nvidia.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "468 436 259:2 /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.595.91.07 /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "469 436 259:2 /usr/lib/x86_64-linux-gnu/libcuda.so.595.91.07 /usr/lib/x86_64-linux-gnu/libcuda.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "470 436 259:2 /usr/lib/x86_64-linux-gnu/libcudadebugger.so.595.91.07 /usr/lib/x86_64-linux-gnu/libcudadebugger.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "471 436 259:2 /usr/lib/x86_64-linux-gnu/libnvcuvid.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvcuvid.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "474 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "475 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-cfg.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-cfg.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "476 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1.1.3 /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1.1.3 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "477 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland.so.1.1.13 /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland.so.1.1.13 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "481 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1.0.1 /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1.0.1 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "482 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1.0.5 /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1.0.5 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "484 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1.0.5 /usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1.0.5 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "486 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "487 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "506 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-fbc.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-fbc.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "508 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "510 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "512 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "515 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "518 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "520 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-ngx.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-ngx.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "525 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-nvvm.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-nvvm.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "528 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-nvvm70.so.4 /usr/lib/x86_64-linux-gnu/libnvidia-nvvm70.so.4 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "530 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-opencl.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-opencl.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "540 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-opticalflow.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-opticalflow.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "543 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11-openssl3.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11-openssl3.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "545 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "546 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-present.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-present.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "548 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "551 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-rtcore.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-rtcore.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "554 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-tileiras.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-tileiras.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "556 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "557 436 259:2 /usr/lib/x86_64-linux-gnu/libnvidia-vksc-core.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvidia-vksc-core.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "558 436 259:2 /usr/lib/x86_64-linux-gnu/libnvoptix.so.595.91.07 /usr/lib/x86_64-linux-gnu/libnvoptix.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "559 436 259:2 /usr/share/nvidia/nvoptix.bin /usr/share/nvidia/nvoptix.bin ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "563 436 259:2 /usr/lib/firmware/nvidia/595.91.07/gsp_ga10x.bin /usr/lib/firmware/nvidia/595.91.07/gsp_ga10x.bin ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "566 436 259:2 /usr/lib/firmware/nvidia/595.91.07/gsp_tu10x.bin /usr/lib/firmware/nvidia/595.91.07/gsp_tu10x.bin ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "570 436 259:2 /usr/lib/x86_64-linux-gnu/vdpau/libvdpau_nvidia.so.595.91.07 /usr/lib/x86_64-linux-gnu/vdpau/libvdpau_nvidia.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "571 436 259:2 /usr/share/X11/xorg.conf.d/10-nvidia.conf /usr/share/X11/xorg.conf.d/10-nvidia.conf ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "572 436 259:2 /usr/share/egl/egl_external_platform.d/09_nvidia_wayland2.json /usr/share/egl/egl_external_platform.d/09_nvidia_wayland2.json ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "573 436 259:2 /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "574 436 259:2 /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "575 436 259:2 /usr/share/egl/egl_external_platform.d/20_nvidia_xcb.json /usr/share/egl/egl_external_platform.d/20_nvidia_xcb.json ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "580 436 259:2 /usr/share/egl/egl_external_platform.d/20_nvidia_xlib.json /usr/share/egl/egl_external_platform.d/20_nvidia_xlib.json ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "582 436 259:2 /usr/share/glvnd/egl_vendor.d/10_nvidia.json /usr/share/glvnd/egl_vendor.d/10_nvidia.json ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "583 436 259:2 /usr/lib/x86_64-linux-gnu/nvidia/xorg/libglxserver_nvidia.so.595.91.07 /usr/lib/x86_64-linux-gnu/nvidia/xorg/libglxserver_nvidia.so.595.91.07 ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "586 436 259:2 /usr/lib/x86_64-linux-gnu/nvidia/xorg/nvidia_drv.so /usr/lib/x86_64-linux-gnu/nvidia/xorg/nvidia_drv.so ro,nosuid,nodev,relatime - ext4 /dev/nvme0n1p2 rw",
+    "588 436 0:84 / /run/nvidia-ctk-hook/3b2c7e5d-1fa9-45dc-88c3-ba23b623e9d1 rw,relatime - tmpfs tmpfs rw,size=4k,inode64",
+    "590 438 0:84 /nvct-params /proc/driver/nvidia/params rw,relatime - tmpfs tmpfs rw,size=4k,inode64",
+    "377 438 0:76 /bus /proc/bus ro,nosuid,nodev,noexec,relatime - proc proc rw",
+    "378 438 0:76 /fs /proc/fs ro,nosuid,nodev,noexec,relatime - proc proc rw",
+    "379 438 0:76 /irq /proc/irq ro,nosuid,nodev,noexec,relatime - proc proc rw",
+    "381 438 0:76 /sys /proc/sys ro,nosuid,nodev,noexec,relatime - proc proc rw",
+    "382 438 0:76 /sysrq-trigger /proc/sysrq-trigger ro,nosuid,nodev,noexec,relatime - proc proc rw",
+    "383 438 0:82 / /proc/asound ro,relatime - tmpfs tmpfs ro,inode64",
+    "384 438 0:86 / /proc/acpi ro,relatime - tmpfs tmpfs ro,inode64",
+    "388 438 0:77 /null /proc/interrupts rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+    "389 438 0:77 /null /proc/kcore rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+    "390 438 0:77 /null /proc/keys rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+    "391 438 0:77 /null /proc/latency_stats rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+    "392 438 0:77 /null /proc/timer_list rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+    "394 438 0:87 / /proc/scsi ro,relatime - tmpfs tmpfs ro,inode64",
+    "395 440 0:89 / /sys/firmware ro,relatime - tmpfs tmpfs ro,inode64",
+    "396 440 0:91 / /sys/devices/virtual/powercap ro,relatime - tmpfs tmpfs ro,inode64"
+  ],
+  "paths": {
+    "/": {
+      "dev": "0:48",
+      "ino": 30022788,
+      "kind": "dir",
+      "rdev": "0:0",
+      "real": "/",
+      "uid": 0
+    },
+    "/boot": {
+      "dev": "0:48",
+      "ino": 3249569163,
+      "kind": "dir",
+      "rdev": "0:0",
+      "real": "/boot",
+      "uid": 0
+    },
+    "/boot/efi": {
+      "missing": true
+    },
+    "/dev/nvme0n1p2": {
+      "missing": true
+    },
+    "/dev/nvme0n1p3": {
+      "missing": true
+    },
+    "/efi": {
+      "missing": true
+    },
+    "/home": {
+      "dev": "0:48",
+      "ino": 3249569286,
+      "kind": "dir",
+      "rdev": "0:0",
+      "real": "/home",
+      "uid": 0
+    },
+    "/proc/self/exe": {
+      "dev": "0:48",
+      "ino": 44080014,
+      "kind": "file",
+      "rdev": "0:0",
+      "real": "/src/ingot/target/debug/build/ingot-core/1a971fc6f0973093/out/guard_linux-1a971fc6f0973093",
+      "uid": 0
+    },
+    "/root": {
+      "dev": "0:48",
+      "ino": 2175533816,
+      "kind": "dir",
+      "rdev": "0:0",
+      "real": "/root",
+      "uid": 0
+    },
+    "/swap.img": {
+      "missing": true
+    },
+    "/usr": {
+      "dev": "0:48",
+      "ino": 32616959,
+      "kind": "dir",
+      "rdev": "0:0",
+      "real": "/usr",
+      "uid": 0
+    },
+    "/var": {
+      "dev": "0:48",
+      "ino": 3249854430,
+      "kind": "dir",
+      "rdev": "0:0",
+      "real": "/var",
+      "uid": 0
+    },
+    "/var/lib/docker/overlay2/eeb47c364baa824758879d592ba85873bf812be9ad4d9e512f9c562429745c5f/diff": {
+      "missing": true
+    },
+    "/var/lib/docker/overlay2/eeb47c364baa824758879d592ba85873bf812be9ad4d9e512f9c562429745c5f/work": {
+      "missing": true
+    },
+    "/var/lib/docker/overlay2/l/C7KI4RMI7PGALCK3DGYMJXTI5M": {
+      "missing": true
+    },
+    "/var/lib/docker/overlay2/l/QBCAEKT65DUTZ7PJ4PVLSKMGOT": {
+      "missing": true
+    },
+    "/var/lib/docker/overlay2/l/QLEDCEJFV24GKPXFSTAPADSZYZ": {
+      "missing": true
+    },
+    "/var/lib/docker/overlay2/l/QVZF3PM7YUVKD5MOISDZJA6B3F": {
+      "missing": true
+    },
+    "/var/lib/docker/overlay2/l/UL2TC2SGWTXCCNDF2KIWWWBJBV": {
+      "missing": true
+    },
+    "/var/lib/docker/overlay2/l/VBRON25VAUUFNB3ZSBHKHLTVHF": {
+      "missing": true
+    },
+    "/var/lib/docker/overlay2/l/WXYWFPG4S2275HU4ON2YQJGHW2": {
+      "missing": true
+    }
+  },
+  "swaps": [
+    "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority",
+    "/swap.img                               file\t\t8388604\t\t55552\t\t-2"
+  ],
+  "sys": {
+    "loop0": {
+      "backing_file": null,
+      "dev": "7:0",
+      "device_path": "/sys/devices/virtual/block/loop0",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "0",
+      "slaves": []
+    },
+    "loop1": {
+      "backing_file": null,
+      "dev": "7:1",
+      "device_path": "/sys/devices/virtual/block/loop1",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "0",
+      "slaves": []
+    },
+    "loop2": {
+      "backing_file": null,
+      "dev": "7:2",
+      "device_path": "/sys/devices/virtual/block/loop2",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "0",
+      "slaves": []
+    },
+    "loop3": {
+      "backing_file": null,
+      "dev": "7:3",
+      "device_path": "/sys/devices/virtual/block/loop3",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "0",
+      "slaves": []
+    },
+    "loop4": {
+      "backing_file": null,
+      "dev": "7:4",
+      "device_path": "/sys/devices/virtual/block/loop4",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "0",
+      "slaves": []
+    },
+    "loop5": {
+      "backing_file": null,
+      "dev": "7:5",
+      "device_path": "/sys/devices/virtual/block/loop5",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "0",
+      "slaves": []
+    },
+    "loop6": {
+      "backing_file": null,
+      "dev": "7:6",
+      "device_path": "/sys/devices/virtual/block/loop6",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "0",
+      "slaves": []
+    },
+    "loop7": {
+      "backing_file": null,
+      "dev": "7:7",
+      "device_path": "/sys/devices/virtual/block/loop7",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "0",
+      "slaves": []
+    },
+    "nvme0n1": {
+      "backing_file": null,
+      "dev": "259:0",
+      "device_path": "/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1",
+      "holders": [],
+      "logical_block_size": "512",
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": null,
+      "partition": false,
+      "removable": "0",
+      "ro": "0",
+      "size": "3907029168",
+      "slaves": []
+    },
+    "nvme0n1p1": {
+      "backing_file": null,
+      "dev": "259:1",
+      "device_path": "/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1/nvme0n1p1",
+      "holders": [],
+      "logical_block_size": null,
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": "nvme0n1",
+      "partition": true,
+      "removable": null,
+      "ro": "0",
+      "size": "2201600",
+      "slaves": []
+    },
+    "nvme0n1p2": {
+      "backing_file": null,
+      "dev": "259:2",
+      "device_path": "/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1/nvme0n1p2",
+      "holders": [],
+      "logical_block_size": null,
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": "nvme0n1",
+      "partition": true,
+      "removable": null,
+      "ro": "0",
+      "size": "209715200",
+      "slaves": []
+    },
+    "nvme0n1p3": {
+      "backing_file": null,
+      "dev": "259:3",
+      "device_path": "/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1/nvme0n1p3",
+      "holders": [],
+      "logical_block_size": null,
+      "mmc_name": null,
+      "mmc_type": null,
+      "parent": "nvme0n1",
+      "partition": true,
+      "removable": null,
+      "ro": "0",
+      "size": "3695110145",
+      "slaves": []
+    }
+  },
+  "uid": 0
+}

@@ -1,0 +1,110 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libxkbcommon-dev libwayland-dev libx11-dev \
+            libgl1-mesa-dev file
+      - name: Toolchain
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - uses: Swatinem/rust-cache@v2.9.3
+      - name: Build the tarball and the AppImage, with wimlib built without NTFS-3G
+        run: JOBS=4 OUT="$PWD/assets" bash scripts/package-linux.sh
+      - name: Smoke test
+        run: |
+          head -c 1048576 /dev/zero > zero.img
+          APPIMAGE_EXTRACT_AND_RUN=1 ./assets/ingot-linux-x86_64.AppImage cli info zero.img
+          tar -tzf assets/ingot-linux-x86_64.tar.gz
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: linux
+          path: assets/*
+          if-no-files-found: error
+
+  macos:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: wimlib
+        run: brew install wimlib
+      - name: Toolchain
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - uses: Swatinem/rust-cache@v2.9.3
+      - name: Build Ingot.app
+        run: bash scripts/bundle-macos.sh
+      - name: Smoke test
+        run: |
+          head -c 1048576 /dev/zero > zero.img
+          dist/Ingot.app/Contents/Helpers/ingot info zero.img
+          codesign --verify --deep --strict dist/Ingot.app
+      - name: Zip
+        run: |
+          mkdir -p assets
+          ditto -c -k --sequesterRsrc --keepParent dist/Ingot.app assets/ingot-macos-${{ matrix.arch }}.zip
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: macos-${{ matrix.arch }}
+          path: assets/*
+          if-no-files-found: error
+
+  release:
+    needs: [linux, macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Notes and checksums
+        run: |
+          cd assets
+          sha256sum * > SHA256SUMS.txt
+          cd ..
+          tag="${GITHUB_REF_NAME}"
+          awk -v t="## $tag" '$0 == t {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          {
+            echo
+            echo "macOS: the app is signed ad hoc, not notarized. If you downloaded it in a browser, run \`xattr -d com.apple.quarantine Ingot.app\` once after unzipping."
+            echo
+            echo "Linux: v0.1 writes to drives as root: \`sudo -E ./ingot-linux-x86_64.AppImage\`."
+            echo
+            echo "Windows mode loads wimlib, built without NTFS-3G and used under the LGPL 2.1 or later; its licence and source link are inside each package."
+            echo
+            echo "### SHA-256"
+            echo
+            echo '```'
+            cat assets/SHA256SUMS.txt
+            echo '```'
+          } >> notes.md
+          cat notes.md
+      - uses: softprops/action-gh-release@v3.1.0
+        with:
+          name: Ingot ${{ github.ref_name }}
+          body_path: notes.md
+          files: assets/*

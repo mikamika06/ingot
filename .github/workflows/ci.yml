@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libxkbcommon-dev libwayland-dev libx11-dev \
+            libgl1-mesa-dev wimtools dosfstools mtools genisoimage xorriso udftools libxml2-utils
+      - name: Toolchain
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - uses: Swatinem/rust-cache@v2.9.3
+      - name: Test
+        run: cargo test --workspace --locked -j 4
+      - name: Release build
+        run: cargo build --release --locked -j 4 -p ingot -p ingot-app
+
+  macos:
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: wimlib
+        run: brew install wimlib
+      - name: Toolchain
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - uses: Swatinem/rust-cache@v2.9.3
+      - name: Test
+        run: cargo test --workspace --locked -j 4
+      - name: Detach RAM disks left by a failed test
+        if: always()
+        run: ./scripts/ramdisk-cleanup.sh || true
+      - name: App bundle
+        run: ./scripts/bundle-macos.sh
