@@ -25,16 +25,16 @@ jobs:
         run: rustup toolchain install 1.100.0 --profile minimal
       - uses: Swatinem/rust-cache@v2.9.3
       - name: Build the tarball and the AppImage, with wimlib built without NTFS-3G
-        run: JOBS=4 OUT="$PWD/assets" bash scripts/package-linux.sh
+        run: JOBS=4 OUT="$PWD/release-out" bash scripts/package-linux.sh
       - name: Smoke test
         run: |
           head -c 1048576 /dev/zero > zero.img
-          APPIMAGE_EXTRACT_AND_RUN=1 ./assets/ingot-linux-x86_64.AppImage cli info zero.img
-          tar -tzf assets/ingot-linux-x86_64.tar.gz
+          APPIMAGE_EXTRACT_AND_RUN=1 ./release-out/ingot-linux-x86_64.AppImage cli info zero.img
+          tar -tzf release-out/ingot-linux-x86_64.tar.gz
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: linux
-          path: assets/*
+          path: release-out/*
           if-no-files-found: error
 
   macos:
@@ -66,12 +66,12 @@ jobs:
           codesign --verify --deep --strict dist/Ingot.app
       - name: Zip
         run: |
-          mkdir -p assets
-          ditto -c -k --sequesterRsrc --keepParent dist/Ingot.app assets/ingot-macos-${{ matrix.arch }}.zip
+          mkdir -p release-out
+          ditto -c -k --sequesterRsrc --keepParent dist/Ingot.app release-out/ingot-macos-${{ matrix.arch }}.zip
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: macos-${{ matrix.arch }}
-          path: assets/*
+          path: release-out/*
           if-no-files-found: error
 
   release:
@@ -83,11 +83,11 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: actions/download-artifact@v8.0.2
         with:
-          path: assets
+          path: release-out
           merge-multiple: true
       - name: Notes and checksums
         run: |
-          cd assets
+          cd release-out
           sha256sum * > SHA256SUMS.txt
           cd ..
           tag="${GITHUB_REF_NAME}"
@@ -103,7 +103,7 @@ jobs:
             echo "### SHA-256"
             echo
             echo '```'
-            cat assets/SHA256SUMS.txt
+            cat release-out/SHA256SUMS.txt
             echo '```'
           } >> notes.md
           cat notes.md
@@ -111,4 +111,4 @@ jobs:
         with:
           name: Ingot ${{ github.ref_name }}
           body_path: notes.md
-          files: assets/*
+          files: release-out/*
