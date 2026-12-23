@@ -482,7 +482,8 @@ pub(crate) fn open_target(
                 sys::unmount_disk(&drive)?;
             }
             tracker.phase(Phase::Authorizing);
-            let out = sys::open_raw(&drive, opts.auth, &auth_prompt(name, &drive))?;
+            let out = sys::open_raw(&drive, opts.auth, &auth_prompt(name, &drive))
+                .map_err(|e| if cancel.load(Ordering::Relaxed) { Error::AuthCancelled } else { e })?;
             let again = approved.recheck()?;
             if !again.same_device(&drive) {
                 return Err(Error::DriveChanged);

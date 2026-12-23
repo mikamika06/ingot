@@ -1,15 +1,17 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::CStr;
 use std::fs::{File, OpenOptions};
-use std::io::{self, Read};
-use std::os::fd::AsRawFd;
+use std::io::{self, IsTerminal, Read};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::fs::{FileTypeExt, MetadataExt, OpenOptionsExt};
+use std::os::unix::process::CommandExt;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
 
+use crate::dbus::{self, CallError};
 use crate::error::Error;
 use crate::flash::AuthMode;
 use crate::guard::{Drive, DriveKind, Fingerprint, LARGE_DRIVE_BYTES, Policy, Refusal, Verdict};
@@ -21,6 +23,8 @@ const UMOUNT: [&str; 5] =
 const UDISKSCTL: [&str; 2] = ["/usr/bin/udisksctl", "/run/current-system/sw/bin/udisksctl"];
 const EJECT: [&str; 3] = ["/usr/bin/eject", "/bin/eject", "/run/current-system/sw/bin/eject"];
 const UDEVADM: [&str; 3] = ["/usr/bin/udevadm", "/bin/udevadm", "/run/current-system/sw/bin/udevadm"];
+
+const PKTTYAGENT: [&str; 3] = ["/usr/bin/pkttyagent", "/bin/pkttyagent", "/run/current-system/sw/bin/pkttyagent"];
 
 const BLKGETSIZE: libc::Ioctl = libc::BLKSSZGET - 104 + 96;
 const BLKFLSBUF: libc::Ioctl = libc::BLKSSZGET - 104 + 97;
@@ -1447,15 +1451,102 @@ fn open_error(path: &str, e: io::Error) -> Error {
     }
 }
 
-pub(crate) fn open_raw(drive: &Drive, _auth: AuthMode, _prompt: &str) -> Result<File, Error> {
-    let path = drive.raw_node.as_str();
-    let open = |direct: bool| {
-        let flags = if direct { libc::O_EXCL | libc::O_DIRECT } else { libc::O_EXCL };
-        OpenOptions::new().read(true).write(true).custom_flags(flags).open(path)
+struct TtyAgent(Child);
+
+impl TtyAgent {
+    fn start() -> Option<TtyAgent> {
+        if !io::stdin().is_terminal() {
+            return None;
+        }
+        let tool = find_tool(&PKTTYAGENT)?;
+        let mut ends = [0 as libc::c_int; 2];
+        if unsafe { libc::pipe2(ends.as_mut_ptr(), libc::O_CLOEXEC) } != 0 {
+            return None;
+        }
+        let ready = unsafe { OwnedFd::from_raw_fd(ends[0]) };
+        let notify = unsafe { OwnedFd::from_raw_fd(ends[1]) };
+        let raw = notify.as_raw_fd();
+        let mut cmd = Command::new(tool);
+        cmd.arg("--process").arg(std::process::id().to_string()).arg("--fallback");
+        cmd.arg("--notify-fd").arg(raw.to_string());
+        unsafe {
+            cmd.pre_exec(move || match libc::fcntl(raw, libc::F_SETFD, 0) {
+                -1 => Err(io::Error::last_os_error()),
+                _ => Ok(()),
+            });
+        }
+        let child = cmd.spawn().ok()?;
+        drop(notify);
+        let mut wait = libc::pollfd { fd: ready.as_raw_fd(), events: libc::POLLIN, revents: 0 };
+        unsafe { libc::poll(&mut wait, 1, 5000) };
+        Some(TtyAgent(child))
+    }
+}
+
+impl Drop for TtyAgent {
+    fn drop(&mut self) {
+        if let Ok(None) = self.0.try_wait() {
+            unsafe { libc::kill(self.0.id() as libc::pid_t, libc::SIGTERM) };
+        }
+        let _ = self.0.wait();
+    }
+}
+
+fn udisks_error(path: &str, error: CallError) -> Error {
+    let without_udisks = || open_error(path, io::Error::from_raw_os_error(libc::EACCES));
+    let (name, message) = match error {
+        CallError::Unavailable => return without_udisks(),
+        CallError::Broken(m) => return Error::Auth(format!("talking to udisks2 failed: {m}")),
+        CallError::Remote { name, message } => (name, message),
     };
-    let file = match open(true) {
+    match name.as_str() {
+        "org.freedesktop.UDisks2.Error.NotAuthorizedDismissed" => Error::AuthCancelled,
+        "org.freedesktop.UDisks2.Error.NotAuthorizedCanObtain" => Error::Auth(format!(
+            "no password prompt is available in this session, so {path} cannot be opened. Run `sudo ingot flash ...`, or start the app with `sudo -E ./ingot-linux-x86_64.AppImage`"
+        )),
+        "org.freedesktop.UDisks2.Error.NotAuthorized" => {
+            Error::Auth(format!(
+                "the password was wrong, the password window was closed, or this account may not write to {path}. Nothing was written."
+            ))
+        }
+        "org.freedesktop.DBus.Error.ServiceUnknown" | "org.freedesktop.DBus.Error.NameHasNoOwner" => without_udisks(),
+        n if n.starts_with("org.freedesktop.DBus.Error.Spawn.") => without_udisks(),
+        "org.freedesktop.DBus.Error.UnknownObject" | "org.freedesktop.DBus.Error.UnknownMethod" => Error::DriveChanged,
+        _ if message.ends_with("Device or resource busy") => {
+            open_error(path, io::Error::from_raw_os_error(libc::EBUSY))
+        }
+        _ => Error::Auth(format!("udisks2 could not open {path}: {message}")),
+    }
+}
+
+fn udisks_open(drive: &Drive) -> Result<File, Error> {
+    let path = drive.raw_node.as_str();
+    let name = Path::new(path).file_name().and_then(|n| n.to_str()).ok_or(Error::DriveChanged)?;
+    let object = dbus::block_object(name);
+    let _agent = TtyAgent::start();
+    let fd = match dbus::open_device(&object, libc::O_EXCL | libc::O_DIRECT) {
+        Err(CallError::Remote { message, .. }) if message.ends_with("Invalid argument") => {
+            dbus::open_device(&object, libc::O_EXCL)
+        }
+        other => other,
+    };
+    fd.map(File::from).map_err(|e| udisks_error(path, e))
+}
+
+fn direct_open(path: &str) -> io::Result<File> {
+    let open = |flags| OpenOptions::new().read(true).write(true).custom_flags(flags).open(path);
+    match open(libc::O_EXCL | libc::O_DIRECT) {
+        Err(e) if e.raw_os_error() == Some(libc::EINVAL) => open(libc::O_EXCL),
+        other => other,
+    }
+}
+
+pub(crate) fn open_raw(drive: &Drive, auth: AuthMode, _prompt: &str) -> Result<File, Error> {
+    let path = drive.raw_node.as_str();
+    let root = unsafe { libc::geteuid() } == 0;
+    let file = match direct_open(path) {
         Ok(f) => f,
-        Err(e) if e.raw_os_error() == Some(libc::EINVAL) => open(false).map_err(|e| open_error(path, e))?,
+        Err(e) if !root && auth != AuthMode::Never && e.kind() == io::ErrorKind::PermissionDenied => udisks_open(drive)?,
         Err(e) => return Err(open_error(path, e)),
     };
     check_opened(&file, drive)?;
