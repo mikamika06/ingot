@@ -92,7 +92,7 @@ jobs:
             echo
             echo "macOS: the app is signed ad hoc, not notarized. If you downloaded it in a browser, run \`xattr -d com.apple.quarantine Ingot.app\` once after unzipping."
             echo
-            echo "Linux: v0.1 writes to drives as root: \`sudo -E ./ingot-linux-x86_64.AppImage\`."
+            echo "Linux: run the AppImage as yourself; Linux asks for your password when Ingot writes (needs udisks2 and polkit, otherwise use \`sudo -E\`)."
             echo
             echo "Windows mode loads wimlib, built without NTFS-3G and used under the LGPL 2.1 or later; its licence and source link are inside each package."
             echo

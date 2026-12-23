@@ -21,7 +21,7 @@ fetch() {
 }
 
 mkdir -p "$WORK" "$OUT"
-cargo build --release --locked -j "$JOBS" -p ingot -p ingot-app
+cargo build --release --locked -j "$JOBS" -p ingot-app
 
 fetch "https://wimlib.net/downloads/wimlib-$WIMLIB_VERSION.tar.gz" "$WIMLIB_SHA256" "$WORK/wimlib-$WIMLIB_VERSION.tar.gz"
 rm -rf "$WORK/wimlib-src" "$WORK/wimlib-prefix"
@@ -53,7 +53,8 @@ NAME=ingot-linux-x86_64
 STAGE="$WORK/$NAME"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/lib"
-cp target/release/ingot target/release/ingot-app "$STAGE/"
+cp target/release/ingot-app "$STAGE/"
+ln -s ingot-app "$STAGE/ingot"
 cp "$LIBWIM" "$STAGE/lib/"
 cp README.md "$STAGE/"
 licenses "$STAGE/licenses"
@@ -62,7 +63,8 @@ tar -C "$WORK" -czf "$OUT/$NAME.tar.gz" "$NAME"
 APPDIR="$WORK/Ingot.AppDir"
 rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/512x512/apps"
-cp target/release/ingot target/release/ingot-app "$APPDIR/usr/bin/"
+cp target/release/ingot-app "$APPDIR/usr/bin/"
+ln -s ingot-app "$APPDIR/usr/bin/ingot"
 cp "$LIBWIM" "$APPDIR/usr/lib/"
 licenses "$APPDIR/usr/share/licenses/ingot"
 for soname in libxkbcommon.so.0 libxkbcommon-x11.so.0 libxcb-xkb.so.1; do
@@ -97,7 +99,7 @@ done
 if [ -n "${LD_LIBRARY_PATH:-}" ]; then export LD_LIBRARY_PATH; fi
 if [ "${1:-}" = "cli" ]; then
   shift
-  exec "$HERE/usr/bin/ingot" "$@"
+  exec "$HERE/usr/bin/ingot-app" cli "$@"
 fi
 exec "$HERE/usr/bin/ingot-app" "$@"
 APPRUN
@@ -112,4 +114,4 @@ chmod +x "$OUT/$NAME.AppImage"
 
 echo "tarball:  $(stat -c %s "$OUT/$NAME.tar.gz") bytes ($OUT/$NAME.tar.gz)"
 echo "AppImage: $(stat -c %s "$OUT/$NAME.AppImage") bytes ($OUT/$NAME.AppImage)"
-echo "ingot-app $(stat -c %s target/release/ingot-app) bytes, ingot $(stat -c %s target/release/ingot) bytes, libwim $(stat -c %s "$LIBWIM") bytes"
+echo "ingot-app $(stat -c %s target/release/ingot-app) bytes (the ingot CLI is a link to it), libwim $(stat -c %s "$LIBWIM") bytes"

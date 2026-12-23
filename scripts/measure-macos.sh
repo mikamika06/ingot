@@ -3,7 +3,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 APP=dist/Ingot.app
 BIN="$APP/Contents/MacOS/Ingot"
-CLI=dist/ingot
+CLI="$APP/Contents/Helpers/ingot"
 IMG=test-images/big-1g.img
 OUT=test-out/measure
 mkdir -p "$OUT"
@@ -17,7 +17,7 @@ sysctl -n machdep.cpu.brand_string; sw_vers -productVersion; sysctl -n vm.loadav
 echo "== size"
 echo "app bundle: $(du -sk "$APP" | cut -f1) KiB on disk, $(find "$APP" -type f -exec stat -f %z {} + | awk '{s+=$1} END {print s}') bytes in files"
 rm -f "$OUT/Ingot.zip"; ditto -c -k --keepParent "$APP" "$OUT/Ingot.zip"; echo "zipped app: $(stat -f %z "$OUT/Ingot.zip") bytes"
-echo "cli: $(stat -f %z "$CLI") bytes"
+echo "cli: $CLI -> $(readlink "$CLI")"
 echo "== startup"
 python3 scripts/startup.py "$BIN" 15
 echo "== idle memory"
