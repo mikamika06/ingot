@@ -863,7 +863,7 @@ impl App {
                 ui.add_enabled_ui(!busy && fs_list.len() > 1, |ui| {
                     let mut fs = self.layout.fs;
                     let text = if fs_list.is_empty() {
-                        if boot_now.is_some() { "Kept from the image".to_string() } else { String::new() }
+                        if boot_now.is_some() { "Kept from the image".to_string() } else { "Depends on the image".to_string() }
                     } else {
                         fs.label().to_string()
                     };
@@ -886,7 +886,7 @@ impl App {
                     let mut cl = self.layout.cluster;
                     let text = match (cl, clusters.is_empty()) {
                         (_, true) if boot_now.is_some() && fs_list.is_empty() => "Kept from the image".to_string(),
-                        (_, true) => String::new(),
+                        (_, true) => "Depends on the image".to_string(),
                         (Some(c), _) => cluster_text(c, default_cluster),
                         (None, _) => cluster_text(default_cluster, default_cluster),
                     };
