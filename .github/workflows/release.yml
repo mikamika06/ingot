@@ -49,6 +49,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: wimlib
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_UPGRADE: 1
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
         run: brew install wimlib
       - name: Toolchain
         run: rustup toolchain install 1.100.0 --profile minimal
