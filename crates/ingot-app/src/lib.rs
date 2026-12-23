@@ -1,4 +1,4 @@
-mod theme;
+pub mod theme;
 mod widgets;
 
 use std::path::PathBuf;

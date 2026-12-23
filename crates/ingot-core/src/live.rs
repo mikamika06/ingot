@@ -63,6 +63,11 @@ fn read_file(f: &File, tree: &IsoTree, path: &str) -> Option<Vec<u8>> {
     img.read_extents(&entry.extents, entry.size, "ISO 9660", path).ok()
 }
 
+fn short_name(info: &str) -> String {
+    let cut = [" \"", " - ", " ("].iter().filter_map(|m| info.find(m)).min().unwrap_or(info.len());
+    info[..cut].trim().to_string()
+}
+
 pub fn inspect(path: &Path) -> Result<Option<LiveIso>, Error> {
     let f = match File::open(path) {
         Ok(f) => f,
@@ -97,7 +102,7 @@ pub fn inspect(path: &Path) -> Result<Option<LiveIso>, Error> {
         return Ok(None);
     }
     let name = read_file(&f, &tree, ".disk/info")
-        .map(|b| String::from_utf8_lossy(&b).lines().next().unwrap_or("").trim().to_string())
+        .map(|b| short_name(String::from_utf8_lossy(&b).lines().next().unwrap_or("")))
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| tree.label.clone());
     Ok(Some(LiveIso { flavor, name, image_size, configs }))
@@ -419,6 +424,14 @@ mod tests {
                 let _ = std::fs::remove_file(&self.0);
             }
         }
+    }
+
+    #[test]
+    fn short_names_from_disk_info() {
+        assert_eq!(short_name("Ubuntu 26.10 \"Stonking Stingray\" - Official amd64 (20261013)"), "Ubuntu 26.10");
+        assert_eq!(short_name("Debian GNU/Linux 13.2.0 \"Trixie\" - Official amd64 NETINST with firmware 20251115-10:23"), "Debian GNU/Linux 13.2.0");
+        assert_eq!(short_name("Linux Mint 22.2 \"Zara\" - Release amd64 20250817"), "Linux Mint 22.2");
+        assert_eq!(short_name("  Plain Name  "), "Plain Name");
     }
 
     #[test]

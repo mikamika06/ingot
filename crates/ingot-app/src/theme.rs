@@ -123,9 +123,13 @@ fn system_font() -> Option<(Vec<u8>, Option<Vec<u8>>)> {
 }
 
 pub fn install_fonts(ctx: &egui::Context) {
+    install_fonts_from(ctx, system_font());
+}
+
+pub fn install_fonts_from(ctx: &egui::Context, font: Option<(Vec<u8>, Option<Vec<u8>>)>) {
     let mut fonts = FontDefinitions::default();
     let mut semibold_chain: Vec<String> = Vec::new();
-    if let Some((bytes, semibold_bytes)) = system_font() {
+    if let Some((bytes, semibold_bytes)) = font {
         let blob: Arc<dyn AsRef<[u8]> + Send + Sync> = Arc::new(bytes);
         let regular = FontData::from_blob(blob.clone(), 0);
         let semi = match semibold_bytes {

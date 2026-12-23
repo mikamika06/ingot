@@ -8,6 +8,7 @@ EVERY=${EVERY:-2}
 SMP=${SMP:-4}
 MEM=${MEM:-4096}
 SNAPSHOT=${SNAPSHOT:-on}
+CPU=${CPU:-max}
 CTL="$(cd "$(dirname "$0")" && pwd)/qemu-ctl.py"
 mkdir -p "$OUT/frames"
 rm -f "$OUT/qmp.sock"
@@ -20,7 +21,7 @@ case "$FIRMWARE" in
   seabios) FW=(-bios /usr/share/seabios/bios-256k.bin) ;;
   *) echo "firmware is ovmf or seabios" >&2; exit 2 ;;
 esac
-qemu-system-x86_64 -machine q35 -accel tcg,thread=multi -cpu max -smp "$SMP" -m "$MEM" "${FW[@]}" \
+qemu-system-x86_64 -machine q35 -accel tcg,thread=multi -cpu "$CPU" -smp "$SMP" -m "$MEM" "${FW[@]}" \
   -device qemu-xhci,id=xhci \
   -drive if=none,id=stick,format=raw,file="$IMG",snapshot="$SNAPSHOT",cache=unsafe \
   -device usb-storage,bus=xhci.0,drive=stick,removable=on,bootindex=0 \

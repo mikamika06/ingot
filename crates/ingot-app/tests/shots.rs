@@ -32,14 +32,20 @@ fn drive_size() -> u64 {
 }
 
 fn harness(s: &Setup, image: Option<PathBuf>, target: Option<PathBuf>) -> Harness<'static, App> {
-    let id = if cfg!(target_os = "macos") { "disk4" } else { "sdb" };
-    let drives = vec![ingot_core::testing::demo_drive(id, "USB Flash Disk", "USB", drive_size())];
+    let id = std::env::var("INGOT_SHOT_DRIVE_ID").unwrap_or_else(|_| if cfg!(target_os = "macos") { "disk4" } else { "sdb" }.into());
+    let drives = vec![ingot_core::testing::demo_drive(&id, "USB Flash Disk", "USB", drive_size())];
     let mut h = Harness::builder()
         .with_size(egui::vec2(560.0, 760.0))
         .with_pixels_per_point(s.scale)
         .with_theme(s.theme)
         .with_max_steps(400)
-        .build_eframe(move |cc| App::demo(cc, Demo { drives, target, image, access: None }));
+        .build_eframe(move |cc| {
+            let app = App::demo(cc, Demo { drives, target, image, access: None });
+            if let Some(font) = std::env::var_os("INGOT_SHOT_FONT").and_then(|p| std::fs::read(p).ok()) {
+                ingot_app::theme::install_fonts_from(&cc.egui_ctx, Some((font, None)));
+            }
+            app
+        });
     h.run_ok();
     h
 }
