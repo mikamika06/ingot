@@ -1027,6 +1027,9 @@ impl App {
                 Phase::CheckingBlocks => p.warn,
                 _ => p.accent,
             };
+            if phase == Phase::Done {
+                return (Some(1.0), "DONE".into(), p.good, false);
+            }
             let text = match (&progress, determinate) {
                 (Some(x), true) => format!("{}: {:.1}%", phase.label(), x.fraction * 100.0),
                 _ => phase_text(phase).to_string(),

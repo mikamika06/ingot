@@ -1,12 +1,13 @@
 # Ingot: design
 
-Ingot is a native USB and SD card image flasher for macOS and Linux. It writes disk images byte for byte, and it
-turns a Windows 10/11 installer ISO into a UEFI-bootable FAT32 stick. Everything in this file explains code that
-carries no comments.
+Ingot is a native USB and SD card flasher for macOS and Linux with Rufus's window and options. It writes disk
+images byte for byte, turns a Windows 10/11 installer ISO into a FAT32 stick that boots on UEFI and BIOS PCs, adds
+a persistent partition to Ubuntu and Debian live ISOs, downloads official images, and formats a stick back to a
+plain drive. Everything in this file explains code that carries no comments.
 
 ## 1. What people complain about in balenaEtcher
 
-Source: the public issue tracker of balena-io/etcher (Apache-2.0), read on 22 December 2026 with the GitHub API.
+Source: the public issue tracker of balena-io/etcher, read on 22 December 2026 with the GitHub API.
 The repository has 34,960 stars, 2,531 issues in total and 665 open. I pulled the top 200 issues by reactions and the
 top 200 by comments (329 distinct issues) and searched titles for verification, slow, Electron, telemetry, ads,
 password and size. Numbers below are reactions (r) and comments (c) as of that day.
@@ -15,16 +16,16 @@ password and size. Numbers below are reactions (r) and comments (c) as of that d
 |---|-----------|----------------------------------------|------|
 | 1 | Opening an image fails with `requestMetadata is not a function` | #4150 (91 r, 306 c, open since Dec 2023); still reported in 2025-2026: #4672 macOS ARM (13 r, 19 c), #4678, #4451, #4507, #4480, #4268 | **Removed.** Images are opened natively; every format has byte-exact tests |
 | 2 | A fake system password prompt that captures the password | #3321 "Etcher should not fake a system password prompt" (69 r, open); #3309, #2975, #3025, #2644 "Unclear why the password is required" | **Removed.** The real macOS authorization dialog (Security framework + `authopen`); asked only when the drive is not already writable; text names the drive |
-| 3 | Telemetry and ads | #2057 "spies on the user without consent" (36 r), #2977 (19 r), #2497 "Ignores Privacy Setting" (18 r, 45 c), #3784 "Telemetry should be opt-in", #2766 (49 c), #2599 "Option to remove Ads" (29 r), #4030 "ads interrupt password prompt" | **Removed.** No network code at all: no telemetry, ads or update checks |
+| 3 | Telemetry and ads | #2057 "spies on the user without consent" (36 r), #2977 (19 r), #2497 "Ignores Privacy Setting" (18 r, 45 c), #3784 "Telemetry should be opt-in", #2766 (49 c), #2599 "Option to remove Ads" (29 r), #4030 "ads interrupt password prompt" | **Removed.** No telemetry, ads or update checks. The only network code is the image download the user starts (section 6.7) |
 | 4 | Size and Electron | #2974 "110MB .exe" (21 r), #3658 "Why is Etcher 139 MB large?" (12 r), #3799 "Please switch from Electron" (21 c), #4532 "macOS 26 and Electron apps have performance issues" (20 r), #3767 Electron EOL, #4702 (Dec 2026) asks for Tauri | **Removed.** One native binary; size measured in the README |
 | 5 | Slow start and laggy UI | #1138 "Slow start" (37 c), #2740 "Incredible low performance": "takes almost 5 seconds to display the initial screen" (52 c) | **Removed.** Start time measured in the README |
 | 6 | The writer helper fails to start or dies | #4518 "error starting flasher sidecar process" (13 r, 2025), #4274 "Error spawning child process" (12 r, 44 c), #2020 and #3363 "The Writer Process Ended Unexpectedly", #4234 "Unable to proceed past Flash from file" (12 r, 39 c), #4475, #4588 "Etcher does nothing" | **Removed.** Writing happens in-process; the only helper is Apple's `authopen`, which only hands back a file descriptor |
 | 7 | Vague verification errors | #4616 "something went wrong after verification completes" (2026, 15 c), #4509, #735 "Improve the validation failed wording" (46 c), #1725 (35 c), #3197 "Lock the drive to prevent failure on verification" (9 r) | **Removed.** A mismatch names the block offset and says what it means; verify reads through the same descriptor before it is closed, so macOS cannot remount the new partitions in between |
 | 8 | Compressed image trouble | #2856 "Add zstd support" (22 r, open since 2019), #638 ".gz doesn't return correct file size above 4 GB" (42 c, open), #2859 "check that the archive is not corrupted" for every ISO (37 c), #4498 cannot flash .img.xz, #4022 and #4277 bzip2 "horribly slow" | **Mostly removed.** zstd supported; progress never relies on the gzip 4 GB size field; xz decodes on all cores; bzip2 is still single-threaded (151 MB/s measured) |
 | 9 | Fear of wiping the wrong disk | #888 "Make behavior of protected system drives more obvious" (75 c), #3289 "should warn that the disk will be erased", #2102 "Etcher broke my USB" (61 c), #1426 (79 c) | **Removed** as far as code can: the system disk is never listed; a central guard refuses it at write time too; large drives need a second confirmation |
-| 10 | Linux packages broken (402 Payment Required, unmet deps) | #4034 (68 c), #3511, #3244, #3078, #4543, #4536, #4602, #4447 missing AppImage | Not in v0.1 (macOS first). Plan: one static binary per OS |
+| 10 | Linux packages broken (402 Payment Required, unmet deps) | #4034 (68 c), #3511, #3244, #3078, #4543, #4536, #4602, #4447 missing AppImage | **Removed.** One AppImage and a tar.gz; the binaries link only libc, libm and libgcc_s (section 7) |
 | 11 | macOS breakage per release | #2833 Catalina (38 r, 135 c), #2933, #3593 Apple Silicon (18 r, 72 c), #4457 M4 | Partly: native arm64 build; universal binary is a `lipo` step away |
-| 12 | Feature requests | #210 Windows images (188 r), #266 backup a drive (170 r), #414 multi-boot (45 r), #413 persistence (24 r) | Not in v0.1 |
+| 12 | Feature requests | #210 Windows images (188 r), #266 backup a drive (170 r), #414 multi-boot (45 r), #413 persistence (24 r) | Windows images and persistence are done (sections 6 and 9); backup and multi-boot are not |
 
 The v0.1 catches: 1 to 9. The claim line combines 4, 5 and 7:
 "Flash OS images to USB and SD cards. N MB instead of 546 MB, opens in N ms, verifies every byte."
@@ -164,14 +165,51 @@ with a checked subtraction and refuses truncated control messages (`MSG_CTRUNC`)
 
 ## 5. GUI
 
-- eframe 0.38 with the glow (OpenGL) renderer, default fonts and AccessKit. Chosen for size, start time and one code
-  base for macOS, Windows and Linux. wgpu was not needed.
-- Three steps in one window: Image, Drive, Flash. Drag and drop anywhere in the window or "Choose image" (native
-  `NSOpenPanel` through `rfd`).
-- The drive list polls `guard::list` on a background thread every 2 s while no flash runs.
+The window copies Rufus's layout, because the people Ingot is for already know it: **Drive properties** (Device,
+Boot selection with a SELECT split button whose arrow offers Download, Image option or the persistence slider,
+Partition scheme, Target system), **Format options** (Volume label, File system, Cluster size, Check device for bad
+blocks with 1 to 4 passes), and **Status** (one bar that is the progress bar and the state text, the About, Download
+and Log buttons, START and CLOSE/CANCEL, and a footer with the device count or the current file and an elapsed
+timer). The Windows options dialog keeps Rufus's wording. Field names, defaults and the order of choices follow
+Rufus, so a Rufus user does not have to read anything new.
+
+- `crates/ingot-app/src/lib.rs` holds the app; `main.rs` only parses arguments. eframe 0.38 with the glow renderer
+  and AccessKit; every combo box, the slider and the text field are labelled for screen readers (a test checks it).
+- The choices come from the engine, not the UI: `job::choices(boot, drive_size)` lists the schemes, targets, file
+  systems and cluster sizes that the selected image allows, and `job::default_layout` picks Rufus's defaults
+  (GPT and UEFI for a Windows ISO, the image's own table for a disk image, FAT32 below 32 GB and exFAT above for
+  Non bootable). A combo the user changed keeps its value when the image or drive changes; the others follow the
+  defaults.
+- The window is 560 points wide, not resizable, and its height follows its content, like Rufus.
+- Drag and drop anywhere in the window or SELECT (native `NSOpenPanel` or the XDG portal through `rfd`). Without a
+  file chooser the footer says so instead of doing nothing.
+- The drive list polls `guard::list` on a background thread every 2 s while no flash runs, and logs a refusal only
+  when it changes.
 - Flash runs on a worker thread; progress goes through a mutex and `request_repaint`. Cancel sets an `AtomicBool`.
-- Done screen: "Flash complete. Verified ... The drive was ejected and is safe to remove."
-- No network code, no settings file, no analytics.
+  The bar text is drawn twice, clipped by the filled part, so it stays readable on both colours.
+- START opens a confirmation that names the drive, the layout ("GPT, UEFI, FAT32, 16 KB clusters"), where it will
+  boot, and the bad block passes if any; very large drives need an extra tick.
+- On Linux without a way to write (no udisks2 and not root), a banner with the exact command and a Copy button
+  shows before anything else.
+- No settings file and no analytics.
+
+### 5.1 One binary for the app and the command line
+
+The `ingot` CLI is a library (`crates/ingot-cli/src/lib.rs`, `run_code(argv)`) linked into the app. The app binary
+runs the CLI when it is started as `ingot` or with `cli` as its first argument. The Mac bundle's
+`Contents/Helpers/ingot` and the Linux tar.gz's `ingot` are symlinks to the app binary, and the AppImage's
+`AppRun cli` calls `ingot-app cli`. The TLS stack (rustls with the ring provider) and the engine are therefore in the
+download once. A separate `ingot` binary still builds from `crates/ingot-cli` for `cargo install`.
+
+### 5.2 Screenshots
+
+`crates/ingot-app/tests/shots.rs` renders the real app offscreen with egui_kittest and wgpu, so no window opens
+and no screen recording is needed. It is skipped unless `INGOT_SHOTS_DIR` is set. `INGOT_SHOTS` picks the scenes
+(empty, main, persistence, nonbootable, options, confirm, download, log, flash), `INGOT_SHOT_IMAGE` the image,
+`INGOT_SHOT_THEME` light or dark, `INGOT_SHOT_FONT` a font file, and `INGOT_SHOT_DRIVE_BYTES` and
+`INGOT_SHOT_DRIVE_ID` the stand-in drive. The `flash` scene runs a real job against an image file
+(`INGOT_SHOT_TARGET`) and saves a frame every `INGOT_SHOT_EVERY_MS`. The README pictures come from it, with a real
+Windows 11 26H2 ISO, rendered with the macOS system font.
 
 ## 6. Windows installer mode
 
@@ -224,8 +262,12 @@ The temporary folder must not be on the target drive (the same `statfs` check as
 writer, flush and verify path is reused unchanged (verify reads the drive back and compares hashes with what was
 streamed).
 
-- MBR with one active type `0x0C` (FAT32 LBA) partition at 1 MiB, covering the drive (capped at 2 TiB, the MBR
-  limit). UEFI firmware boots FAT32 on MBR; GPT is not needed.
+- One FAT32 partition at 1 MiB covering the drive, in a GPT (Basic data, the default, "UEFI (non CSM)") or an MBR
+  (one active type `0x0C` partition, capped at 2 TiB, "BIOS or UEFI").
+- With MBR, Ingot writes its own BIOS boot code: `boot/mbr.asm` (440 bytes: relocate, find the active partition,
+  load its boot sector with INT 13h extensions) and `boot/fat32.asm` (a FAT32 boot sector that follows the root
+  directory and cluster chain to `bootmgr` and jumps to it). Both are assembled with nasm into the checked-in
+  `.bin` files; the Rust side only copies them in and patches the geometry fields.
 - Microsoft's default cluster sizes for the partition size (4 KiB up to 8 GiB, 8 KiB up to 16 GiB, 16 KiB up to
   32 GiB, 32 KiB above), at least 65,525 clusters, 32+ reserved sectors aligned so data clusters start on a 1 MiB
   boundary, FSInfo in sector 1 and a backup boot sector in sector 6.
@@ -270,7 +312,7 @@ registry values are the only undocumented pieces. Tests check all 63 option comb
 against the documented rules, with `xmllint`, and against Microsoft's unattend schema, which
 `data/fetch_unattend_xsd.py` extracts from the Windows ADK installer (kept out of the repository).
 
-### 6.5 wimlib and its licence
+### 6.5 wimlib
 
 Splitting and verifying WIM files uses wimlib, loaded at run time with `dlopen` (`crates/ingot-core/src/wim.rs`);
 Ingot does not link against it at build time and does not contain wimlib code. Version 1.10 or newer is required.
@@ -278,14 +320,8 @@ The loader looks for `INGOT_LIBWIM`, then next to the executable (`../Frameworks
 `lib`), then the Homebrew paths on macOS or `libwim.so.15` on Linux. Without it, byte-for-byte writing works and
 Windows mode reports that wimlib is missing.
 
-wimlib is licensed GPLv3+, and its library (libwim) is also offered under LGPLv2.1+ **when it is built without
-libntfs-3g** (wimlib's `COPYING`). The release bundles therefore ship a libwim built without NTFS-3G and FUSE
-(`--without-ntfs-3g --without-fuse`): the macOS app includes Homebrew's `libwim.15.dylib`, which links only
-`libSystem` (checked by `scripts/bundle-macos.sh`, which refuses any other dependency); the Linux AppImage builds
-its own. The licence texts are copied into the bundle (`Contents/Resources/licenses/wimlib`). Users may replace the
-library with their own build, which is what the LGPL asks for, because it is a separate file loaded at run time.
-Distribution packages of libwim linked with ntfs-3g (Debian and Ubuntu's `libwim15`) are GPL-only and are not
-bundled.
+The bundled libwim is built `--without-ntfs-3g --without-fuse`, so it depends on nothing but the C library
+(`scripts/bundle-macos.sh` and `scripts/package-linux.sh` refuse any other dependency).
 
 ### 6.6 Boot tests
 
@@ -304,6 +340,21 @@ A written drive is booted in QEMU, without a real stick:
   and setup-option pages (the answer file was read from the stick) and went from "Select Image" (the editions are
   read from the split `install.swm` set) to the licence terms. Without options, the same stick stopped at "This PC
   doesn't currently meet Windows 11 system requirements".
+- Result with Windows 11 26H2 English x64 (9.0 GB, `install.wim` 8.2 GB, split into parts under 4 GiB), written with the
+  TPM/Secure Boot/RAM bypass, no online account, a local account, no privacy questions and no BitLocker:
+  - GPT, UEFI: 124 s to write and verify a 16 GB image, 170 MB peak memory; booted under OVMF (`scripts/boot-usb.sh
+    img out ovmf`, `CPU=Nehalem`) to Windows Setup in about 6 minutes, listed the editions, and went past the
+    requirements check to the licence terms.
+  - MBR, BIOS or UEFI: 126 s; booted under SeaBIOS through Ingot's MBR and FAT32 boot code to the same Setup pages.
+
+### 6.7 Download
+
+The Download button (and `ingot download`) fetches an ISO from the publisher's own server: Windows 11 and 10
+through the same requests Microsoft's download page makes (product, release, edition, language, architecture), and
+Ubuntu, Kubuntu, Xubuntu, Linux Mint, Debian and Fedora from their release listings. Where the publisher lists a
+SHA-256 (`SHA256SUMS`, `sha256sum.txt`, Fedora's `releases.json`), it is checked after the download. HTTPS is ureq with rustls and the ring provider and the Mozilla root set compiled in. When Microsoft
+refuses a request (it does for some networks), the dialog offers "Open the download page" instead.
+
 
 ## 7. Linux
 
@@ -356,12 +407,61 @@ fail). In an Ubuntu 24.04 VM with emulated USB, SD, SATA, NVMe, virtio, optical,
 internal, system and special device was refused, and flashes to a USB stick, an SD card and a loop device verified
 byte for byte and ejected.
 
-## 8. Layout
+## 8. Format, Non bootable and bad blocks
+
+- Non bootable writes an empty FAT32 or exFAT volume (`format.rs`, with `fat32` and `exfat` composers) in a GPT or
+  MBR, with Microsoft's default cluster size for the size or the one chosen, so a flashed stick can be turned back
+  into a normal drive.
+- Check device for bad blocks writes a pattern (0x55, 0xAA, 0xFF, 0x00 for passes 1 to 4) over the whole drive and
+  reads it back before the real write. A mismatch stops the job with the offset and says the drive is faulty or
+  smaller than it claims (fake capacity sticks fail this way). It goes through the normal writer, so the same guard,
+  authorization and verify code is used.
+
+## 9. Persistence for live ISOs
+
+`live::inspect` recognises casper (Ubuntu and its flavours, Mint) and Debian live ISOs from their GRUB and
+isolinux configs. With a persistent size chosen, the ISO is written byte for byte through a `PatchReader` that:
+
+- adds `persistent` (casper) or `persistence` (Debian) to every kernel line in the boot configs inside the image,
+  keeping each file's length, so the ISO 9660 and El Torito structures stay valid;
+- adds a partition after the image in its MBR, or in its GPT (and the backup GPT at the end of the drive), with CRCs
+  recomputed.
+
+The partition is an ext4 file system built by `ext4.rs` (labelled `writable` for casper, `persistence` with a
+`persistence.conf` of `/ union` for Debian): superblock, group descriptors, bitmaps, inode tables, an empty
+journal, root and lost+found. It is streamed as regions, mostly zero ranges, so a 4 GB partition costs a
+few MB of writing; verify reads the regions back.
+
+xorriso-made GPTs (Ubuntu 26.10) declare 248 partition entries. Ingot accepts any entry count whose array fits
+before the first usable LBA, refuses the image if any entry past the 128th is in use, and rewrites the table with
+128 entries. A test builds such an image and checks the result.
+
+Proof: Ubuntu 26.10 desktop (6.6 GB) with 4 GB of persistence written to a 16 GB image in 6.0 s with 23 MB peak
+memory; `e2fsck -fn` found the new file system clean; it booted under OVMF with `persistent` on the kernel line and
+the overlay's upper directory on the `writable` partition; a file written in the live session was read back from
+the partition with `debugfs` after power-off; the same stick then booted under SeaBIOS, and the file was still in
+the user's home folder.
+
+## 10. Measurements
+
+Every number in the README comes from a script or a command that can be rerun:
+
+- Sizes: `scripts/bundle-macos.sh` prints the bundle size (sum of file sizes) and the zip is `ditto -c -k
+  --keepParent`; `scripts/package-linux.sh` prints the AppImage and tar.gz sizes. balenaEtcher's sizes are the
+  `size` fields of its v2.1.12 release assets from the GitHub API (`Etcher-2.1.12-arm64.dmg` is 201,357,364 bytes)
+  and the installed app's size with `du`.
+- Windows and Ubuntu write times: `ingot flash <iso> --to-file stick.img --size 16G ...` on a shared AMD EPYC 7B13
+  Linux machine, wall time from the shell and peak memory from `getrusage(RUSAGE_CHILDREN)`.
+- Mac start time and memory: `scripts/measure-macos.sh` (first frame through `scripts/startup.py`, idle RSS with
+  `ps`, CLI peak with `/usr/bin/time -l`, write and verify of a 1 GiB image to a RAM disk).
+
+## 11. Layout
 
 ```
 crates/ingot-core   library: image, guard, flash, macos (diskutil, authopen, ioctl), linux, xzindex,
                     iso (UDF/ISO 9660), fat32, wim (wimlib loader), windows, unattend, regional
-crates/ingot-cli    `ingot` command line
-crates/ingot-app    GUI
+crates/ingot-core   also: job (choices and defaults), live, ext4, exfat, format, parttable, download, dbus, access
+crates/ingot-cli    `ingot` command line, as a library (run_code) and a thin binary
+crates/ingot-app    the window (lib.rs, widgets.rs, theme.rs), the multi-call main.rs, tests/shots.rs
 scripts/            bundle (macOS), package (Linux tar.gz and AppImage), measure, boot tests, icon, RAM disk cleanup
 ```
