@@ -202,11 +202,18 @@ fn plan(live: &LiveIso, iso_path: &Path, disk_size: u64, persistence: u64, block
         let entries_lba = u64::from_le_bytes(hdr[72..80].try_into().expect("8"));
         let count = u32::from_le_bytes(hdr[80..84].try_into().expect("4")) as usize;
         let esize = u32::from_le_bytes(hdr[84..88].try_into().expect("4")) as usize;
-        if esize != 128 || count == 0 || count > 128 || entries_lba != 2 {
+        let first_usable = u64::from_le_bytes(hdr[40..48].try_into().expect("8"));
+        if esize != 128 || count == 0 || entries_lba != 2 || 2 + (count as u64).div_ceil(4) > first_usable.max(34) {
             return Err(Error::Image("This image's GPT is laid out in a way Ingot does not change; persistence is not available.".into()));
         }
+        if count > 128 {
+            let tail = read_at(&f, 1024 + 128 * 128, (count - 128) * 128)?;
+            if tail.iter().any(|b| *b != 0) {
+                return Err(Error::Image("This image's GPT uses more than 128 entries; persistence is not available.".into()));
+            }
+        }
         let mut entries = read_at(&f, 1024, 128 * 128)?;
-        entries[count * 128..].fill(0);
+        entries[count.min(128) * 128..].fill(0);
         let slot = (0..128).find(|i| entries[i * 128..i * 128 + 16].iter().all(|b| *b == 0)).ok_or_else(|| Error::Image("The image's GPT has no free entry.".into()))?;
         for i in 0..128 {
             let e = &entries[i * 128..i * 128 + 128];
@@ -374,5 +381,67 @@ mod tests {
         assert_eq!(add_flag(&out, LiveFlavor::Casper, "persistent"), out);
         let deb = "linux /live/vmlinuz boot=live components quiet splash\n";
         assert_eq!(add_flag(deb, LiveFlavor::DebianLive, "persistence"), "linux /live/vmlinuz boot=live persistence components quiet splash\n");
+    }
+
+    fn xorriso_like_image(count: u32, tag: &str) -> (tempfile_path::Guard, u64) {
+        let sectors = 4096u64;
+        let mut img = vec![0u8; (sectors * 512) as usize];
+        img[446 + 4] = 0xee;
+        img[446 + 8..446 + 12].copy_from_slice(&1u32.to_le_bytes());
+        img[446 + 12..446 + 16].copy_from_slice(&((sectors - 1) as u32).to_le_bytes());
+        img[510] = 0x55;
+        img[511] = 0xaa;
+        let h = &mut img[512..1024];
+        h[0..8].copy_from_slice(b"EFI PART");
+        h[8..12].copy_from_slice(&0x0001_0000u32.to_le_bytes());
+        h[12..16].copy_from_slice(&92u32.to_le_bytes());
+        h[24..32].copy_from_slice(&1u64.to_le_bytes());
+        h[32..40].copy_from_slice(&(sectors - 1).to_le_bytes());
+        h[40..48].copy_from_slice(&64u64.to_le_bytes());
+        h[48..56].copy_from_slice(&(sectors - 64).to_le_bytes());
+        h[72..80].copy_from_slice(&2u64.to_le_bytes());
+        h[80..84].copy_from_slice(&count.to_le_bytes());
+        h[84..88].copy_from_slice(&128u32.to_le_bytes());
+        let e = &mut img[1024..1152];
+        e[0..16].copy_from_slice(&parttable::guid_bytes(parttable::LINUX_DATA));
+        e[16] = 1;
+        e[32..40].copy_from_slice(&64u64.to_le_bytes());
+        e[40..48].copy_from_slice(&(sectors - 100).to_le_bytes());
+        let path = std::env::temp_dir().join(format!("ingot-live-gpt-{tag}-{count}-{}.img", std::process::id()));
+        std::fs::write(&path, &img).expect("write image");
+        (tempfile_path::Guard(path), sectors * 512)
+    }
+
+    mod tempfile_path {
+        pub struct Guard(pub std::path::PathBuf);
+        impl Drop for Guard {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_file(&self.0);
+            }
+        }
+    }
+
+    #[test]
+    fn persistence_accepts_xorriso_gpt_with_248_entries() {
+        for count in [128u32, 248] {
+            let (img, size) = xorriso_like_image(count, "ok");
+            let live = LiveIso { flavor: LiveFlavor::Casper, name: "Test".into(), image_size: size, configs: Vec::new() };
+            let plan = plan(&live, &img.0, 4 << 30, 512 * MIB, 512).expect("plan");
+            let head = &plan.patches[0].1;
+            assert_eq!(&head[512..520], b"EFI PART");
+            assert_eq!(u32::from_le_bytes(head[512 + 80..512 + 84].try_into().unwrap()), 128);
+            let second = &head[1024 + 128..1024 + 256];
+            assert_eq!(&second[0..16], &parttable::guid_bytes(parttable::LINUX_DATA));
+        }
+    }
+
+    #[test]
+    fn persistence_refuses_gpt_with_used_entries_past_128() {
+        let (img, size) = xorriso_like_image(248, "bad");
+        let mut bytes = std::fs::read(&img.0).expect("read");
+        bytes[1024 + 200 * 128] = 7;
+        std::fs::write(&img.0, &bytes).expect("write");
+        let live = LiveIso { flavor: LiveFlavor::Casper, name: "Test".into(), image_size: size, configs: Vec::new() };
+        assert!(plan(&live, &img.0, 4 << 30, 512 * MIB, 512).is_err());
     }
 }

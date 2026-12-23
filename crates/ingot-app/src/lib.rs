@@ -186,6 +186,13 @@ pub struct Demo {
     pub access: Option<WriteAccess>,
 }
 
+#[derive(Default, Clone, Copy)]
+struct Picked {
+    scheme: bool,
+    target: bool,
+    fs: bool,
+}
+
 pub struct App {
     policy: Policy,
     palette: Palette,
@@ -196,6 +203,7 @@ pub struct App {
     non_bootable: bool,
     layout: Layout,
     label_edited: bool,
+    picked: Picked,
     persistence_gib: u32,
     drive: Option<Drive>,
     user_chose_drive: bool,
@@ -254,6 +262,7 @@ impl App {
             non_bootable: false,
             layout: Layout { label: String::new(), ..job::default_layout(&Boot::NonBootable, None) },
             label_edited: false,
+            picked: Picked::default(),
             persistence_gib: 0,
             drive: None,
             user_chose_drive: false,
@@ -316,6 +325,8 @@ impl App {
     pub fn set_layout(&mut self, scheme: PartitionScheme, target: TargetSystem) {
         self.layout.scheme = scheme;
         self.layout.target = target;
+        self.picked.scheme = true;
+        self.picked.target = true;
         self.refresh_layout();
     }
 
@@ -336,10 +347,15 @@ impl App {
         let size = self.drive.as_ref().map(|d| d.size);
         let c = job::choices(&boot, size);
         let def = job::default_layout(&boot, size);
-        let scheme = if c.schemes.contains(&self.layout.scheme) && !c.locked_by_image { self.layout.scheme } else { def.scheme };
+        let keep_scheme = self.picked.scheme && c.schemes.contains(&self.layout.scheme) && !c.locked_by_image;
+        let scheme = if keep_scheme { self.layout.scheme } else { def.scheme };
         let targets: Vec<TargetSystem> = c.targets.iter().find(|(s, _)| *s == scheme).map(|(_, t)| t.clone()).unwrap_or_default();
-        let target = if targets.contains(&self.layout.target) { self.layout.target } else { targets.first().copied().unwrap_or(def.target) };
-        let fs = if c.file_systems.contains(&self.layout.fs) { self.layout.fs } else { def.fs };
+        let target = if self.picked.target && targets.contains(&self.layout.target) {
+            self.layout.target
+        } else {
+            targets.first().copied().unwrap_or(def.target)
+        };
+        let fs = if self.picked.fs && c.file_systems.contains(&self.layout.fs) { self.layout.fs } else { def.fs };
         let mut layout = Layout { scheme, target, fs, cluster: None, label: def.label.clone() };
         let (clusters, _) = job::clusters_for(&boot, &layout, size);
         layout.cluster = self.layout.cluster.filter(|c| clusters.contains(c));
@@ -770,6 +786,7 @@ impl App {
                         .labelled_by(label_id);
                     if scheme != self.layout.scheme {
                         self.layout.scheme = scheme;
+                        self.picked.scheme = true;
                         self.refresh_layout();
                     }
                 });
@@ -796,6 +813,7 @@ impl App {
                         .labelled_by(label_id);
                     if target != self.layout.target {
                         self.layout.target = target;
+                        self.picked.target = true;
                     }
                 });
             });
@@ -852,6 +870,7 @@ impl App {
                     }).response.labelled_by(label_id);
                     if fs != self.layout.fs {
                         self.layout.fs = fs;
+                        self.picked.fs = true;
                         self.refresh_layout();
                     }
                 });
