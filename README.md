@@ -1,15 +1,17 @@
 # Ingot
 
-Rufus only runs on Windows. Ingot makes Windows and Linux boot USBs from a Mac or a Linux PC, in one app under 7.5 MB.
+**Rufus for Mac and Linux:** the same window and options, Windows 11 and Linux boot USBs, from a 3.8 MB download (balenaEtcher's is 201 MB).
 
-<p align="center"><img src="docs/windows-options.png" width="560" alt="Ingot's Windows setup options: remove the TPM, Secure Boot and RAM checks, skip the online account, create a local account, regional settings, privacy, BitLocker"></p>
+<p align="center"><img src="docs/ingot-hero.gif" width="560" alt="Ingot with a Windows 11 ISO: the Rufus layout, the Windows options, the erase confirmation, progress, done, and the stick booting to Windows 11 Setup"></p>
 
 ## Install
 
 - **macOS, Apple silicon:** [ingot-macos-arm64.zip](https://github.com/mikamika06/ingot/releases/latest/download/ingot-macos-arm64.zip)
 - **macOS, Intel:** [ingot-macos-x86_64.zip](https://github.com/mikamika06/ingot/releases/latest/download/ingot-macos-x86_64.zip)
-- **Linux x86_64, AppImage:** [ingot-linux-x86_64.AppImage](https://github.com/mikamika06/ingot/releases/latest/download/ingot-linux-x86_64.AppImage), or the [tar.gz](https://github.com/mikamika06/ingot/releases/latest/download/ingot-linux-x86_64.tar.gz) with the same files
-- **From source:** `cargo build --release -p ingot-app -p ingot` (Rust 1.100; Windows mode also needs wimlib: `brew install wimlib` or your distribution's libwim)
+- **Linux x86_64:** [ingot-linux-x86_64.AppImage](https://github.com/mikamika06/ingot/releases/latest/download/ingot-linux-x86_64.AppImage), or the [tar.gz](https://github.com/mikamika06/ingot/releases/latest/download/ingot-linux-x86_64.tar.gz) with the same files
+- **From source:** `cargo build --release -p ingot-app` (Rust 1.100; Windows mode also needs wimlib: `brew install wimlib` or your distribution's libwim)
+
+Unzip, open Ingot, pick an ISO with SELECT (or drop it on the window), pick the stick, press START.
 
 The Mac app is signed ad hoc, not notarized. If you downloaded it in a browser, run this once after unzipping:
 
@@ -17,40 +19,50 @@ The Mac app is signed ad hoc, not notarized. If you downloaded it in a browser, 
 xattr -d com.apple.quarantine Ingot.app
 ```
 
-On Linux, run `chmod +x ingot-linux-x86_64.AppImage && ./ingot-linux-x86_64.AppImage`; your password is asked for when Ingot writes (needs udisks2 and polkit; without them, use `sudo -E`).
+On Linux, run `chmod +x ingot-linux-x86_64.AppImage && ./ingot-linux-x86_64.AppImage`; Linux asks for your password when Ingot writes (through udisks2 and polkit; without them, use `sudo -E`).
 
 ## What it does
 
-Pick an image, pick a drive, press Flash. Ingot writes the image, reads every byte back to check it, and ejects the drive.
+The window is Rufus's: Device, Boot selection, Image option, Partition scheme, Target system, Volume label, File system, Cluster size, Check device for bad blocks, Status, START. Ingot writes the image, reads every byte back to check it, and ejects the drive.
 
 - **Linux and other disk images** (`.iso`, `.img`, `.raw`, also compressed as `.gz`, `.xz`, `.zst`, `.bz2` or `.zip`) are written byte for byte, decompressing on the fly.
-- **Windows 10 and 11 ISOs** are detected and written as a FAT32 drive that UEFI PCs boot from. `install.wim` files over 4 GB (every current Windows 11 ISO) are split into `.swm` parts that Windows Setup reads natively, and the split is verified before anything is written.
-- **Windows setup options**, all off by default, go into an `autounattend.xml` on the drive:
+- **Windows 10 and 11 ISOs** are detected and written as a FAT32 drive: GPT for UEFI PCs, or MBR with Ingot's own boot code for BIOS and UEFI PCs. `install.wim` files over 4 GB (every current Windows 11 ISO) are split into `.swm` parts that Windows Setup reads natively, and the split is verified before anything is written.
+- **Windows setup options**, with Rufus's wording and all off by default, go into an `autounattend.xml` on the drive:
   - remove the TPM 2.0, Secure Boot and 4 GB RAM checks;
   - remove the online Microsoft account requirement;
   - create a local account with a name you choose (no password is stored on the drive: the account starts without one and Windows asks you to set it at the next sign-in);
   - use this computer's keyboard, region and time zone;
   - turn off data collection and skip the privacy questions;
   - turn off automatic BitLocker device encryption.
+- **Ubuntu, Mint and Debian live ISOs** can get a persistent partition (the slider under Boot selection): files and settings you change in the live system are kept on the stick across reboots.
+- **Download** (the arrow next to SELECT) gets Windows 11 and 10 from Microsoft, and Ubuntu, Kubuntu, Xubuntu, Mint, Debian and Fedora from their own servers, checking the published SHA-256 where there is one.
+- **Non bootable** formats a stick back to an empty FAT32 or exFAT drive. **Check device for bad blocks** writes and reads back 1 to 4 patterns over the whole drive first, which also catches fake-capacity sticks.
 - **Only removable and external drives are listed.** Internal disks, the disk the system runs from, APFS containers and anything Ingot is unsure about are refused, in the app and in the CLI, before anything is opened for writing.
 
-The same engine is a command line tool: `ingot list`, `ingot info <image>`, `ingot flash <image> <disk>`. In the Mac app it lives at `Ingot.app/Contents/Helpers/ingot`; the AppImage runs it with `./ingot-linux-x86_64.AppImage cli list`.
+<p align="center"><img src="docs/windows-options.png" width="420" alt="The Windows options dialog"> <img src="docs/persistence.png" width="420" alt="An Ubuntu ISO with the persistent partition slider"></p>
+
+The same engine is a command line tool: `ingot list`, `ingot info <image>`, `ingot flash <image> <disk>`, `ingot download windows11`. In the Mac app it is `Ingot.app/Contents/Helpers/ingot` (a link to the app itself); the AppImage runs it with `./ingot-linux-x86_64.AppImage cli list`.
 
 ## Proof
 
-**Windows 11 Setup starts from an Ingot drive.** The Windows 11 Enterprise LTSC evaluation ISO (5.1 GB, `install.wim` 4.3 GB) was written to a 16 GB drive image and booted in QEMU with UEFI firmware, no TPM, no Secure Boot and 2 GB of RAM, as a USB stick. Setup read the list of editions from the split `install.swm` and `install2.swm`. Without options it stopped at the requirements check; with the options it skipped the language pages and went past the check:
+**Windows 11 26H2.** The English x64 ISO (9.0 GB, `install.wim` 8.2 GB) was written with the TPM, online-account, local-account, privacy and BitLocker options to a 16 GB drive image twice: GPT for UEFI (124 s) and MBR for BIOS or UEFI (126 s), every byte verified. Each image was booted in QEMU as a USB stick on a CPU and VM with no TPM and no Secure Boot, under UEFI and under a legacy BIOS. Both reached Windows 11 Setup, listed the editions from the split `install.swm` set, and went past the requirements check to the licence terms:
+
+![The GPT stick under UEFI firmware and the MBR stick under BIOS firmware, both at Windows Setup's licence page](docs/windows-26h2-boot.png)
+
+**Windows 11 LTSC, with and without the options.** The Windows 11 Enterprise LTSC evaluation ISO (5.1 GB, `install.wim` 4.3 GB) was written to a 16 GB drive image and booted in QEMU with UEFI firmware, no TPM, no Secure Boot and 2 GB of RAM, as a USB stick. Setup read the list of editions from the split `install.swm` and `install2.swm`. Without options it stopped at the requirements check; with the options it skipped the language pages and went past the check:
 
 ![Without options Setup stops at "This PC doesn't currently meet Windows 11 system requirements"; with the checks removed it continues to the licence terms](docs/windows-setup-check.png)
 
-**Linux.** The Debian 13.8 arm64 netinst ISO written by Ingot booted to the GRUB menu and the installer in QEMU (edk2 UEFI, as a USB stick).
+**Linux and persistence.** Ubuntu 26.10 desktop with 4 GB of persistence was written in 6.0 s. It booted under UEFI, a file written in the live session was still there after a reboot under BIOS, and `e2fsck` found the new partition clean. The Debian 13.8 arm64 netinst ISO booted to the GRUB menu and the installer in QEMU (edk2 UEFI, as a USB stick).
 
 ## Numbers
 
-| | Ingot | balenaEtcher 2.1.12 | macUSB |
-|---|---|---|---|
-| Mac app, installed | **7.4 MB** (app, CLI and wimlib) | 545.9 MB | |
-| Mac download | **3.7 MB** zip | 201.4 MB DMG | 33.1 MB DMG |
-| Linux | **6.5 MB** AppImage (app, CLI and wimlib) | | |
+| | Ingot | balenaEtcher 2.1.12 |
+|---|---|---|
+| Mac download | **3.8 MB** zip | 201.4 MB DMG |
+| Mac app, installed | **7.4 MB** (app, CLI and wimlib) | 545.9 MB |
+| Linux download | **6.6 MB** AppImage (app, CLI and wimlib) | 200.1 MB zip |
+| Windows 11 USB | yes, with Rufus's options | no Windows installer mode |
 
 Measured on an Apple M4 Max with macOS 27.2.1:
 
@@ -60,9 +72,10 @@ Measured on an Apple M4 Max with macOS 27.2.1:
 
 Measured on a shared AMD EPYC 7B13 Linux machine:
 
-- **Windows 11 ISO (5.1 GB) to a FAT32 drive image:** 61 to 69 s, most of it splitting and checking the 4.3 GB `install.wim`; 106 MiB peak memory.
+- **Windows 11 26H2 ISO (9.0 GB) to a 16 GB FAT32 drive image:** 124 s, most of it splitting and checking the 8.2 GB `install.wim`; 170 MB peak memory.
+- **Ubuntu 26.10 (6.6 GB) with 4 GB of persistence:** 6.0 s to write and verify; 23 MB peak memory.
 
-Ingot's numbers come from `scripts/measure-macos.sh`, `scripts/package-linux.sh` and the boot test scripts in `scripts/`. The Etcher and macUSB sizes were measured from their release downloads.
+How each number was measured is in [DESIGN.md](DESIGN.md#10-measurements). The Etcher sizes are those of its release downloads.
 
 ## Safety
 
@@ -76,4 +89,6 @@ Details are in [DESIGN.md](DESIGN.md).
 
 ## License
 
-Ingot is MIT or Apache-2.0, at your option. Windows mode loads wimlib (LGPL 2.1 or later, built without NTFS-3G) at run time; its licence and source link ship with the app.
+MIT or Apache-2.0.
+
+Ingot is an independent project, not affiliated with Rufus or its author.
