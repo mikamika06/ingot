@@ -30,7 +30,7 @@ if __name__ == "__main__":
             keys = [{"type": "qcode", "data": k} for k in combo.split("-")]
             cmd("send-key", keys=keys); time.sleep(0.15)
     elif op == "type":
-        m = {" ": "spc", "\n": "ret", ".": "dot", "/": "slash", "-": "minus", ">": "shift-dot", "~": "shift-grave_accent", "_": "shift-minus", "'": "apostrophe", '"': "shift-apostrophe", ":": "shift-semicolon", "=": "equal", ",": "comma"}
+        m = {" ": "spc", "\n": "ret", ".": "dot", "/": "slash", "-": "minus", ">": "shift-dot", "~": "shift-grave_accent", "_": "shift-minus", "'": "apostrophe", '"': "shift-apostrophe", ":": "shift-semicolon", ";": "semicolon", "|": "shift-backslash", "=": "equal", ",": "comma", "(": "shift-9", ")": "shift-0", "$": "shift-4", "*": "shift-8"}
         for ch in sys.argv[3]:
             if ch in m: k = m[ch]
             elif ch.isupper(): k = "shift-" + ch.lower()
