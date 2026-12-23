@@ -189,7 +189,10 @@ pub fn build(bytes: u64, label: &str, uuid: [u8; 16], now: u32, files: &[FileSpe
         put16(d, 18, 0x0004);
         regions.push(Region::Bytes(bb * BLOCK, bbm));
         regions.push(Region::Bytes(ib * BLOCK, ibm));
-        regions.push(Region::Zero(it * BLOCK, itable_blocks * BLOCK));
+        let skip = if g == 0 { ((FIRST_INO as u64 + files.len() as u64) * INODE_SIZE as u64).div_ceil(BLOCK) } else { 0 };
+        if itable_blocks > skip {
+            regions.push(Region::Zero((it + skip) * BLOCK, (itable_blocks - skip) * BLOCK));
+        }
         let _ = start;
     }
 
@@ -252,7 +255,7 @@ pub fn build(bytes: u64, label: &str, uuid: [u8; 16], now: u32, files: &[FileSpe
     }
 
     let it0 = layout[0].2;
-    let mut itab = vec![0u8; (FIRST_INO as u64 + files.len() as u64) as usize * INODE_SIZE as usize];
+    let mut itab = vec![0u8; ((FIRST_INO as u64 + files.len() as u64) * INODE_SIZE as u64).div_ceil(BLOCK) as usize * BLOCK as usize];
     let mut put_inode = |ino: u32, data: Vec<u8>| {
         let o = (ino as usize - 1) * INODE_SIZE as usize;
         itab[o..o + INODE_SIZE as usize].copy_from_slice(&data);
@@ -312,6 +315,25 @@ mod tests {
     fn sparse_super_groups() {
         let with: Vec<u64> = (0..60).filter(|g| has_super(*g)).collect();
         assert_eq!(with, vec![0, 1, 3, 5, 7, 9, 25, 27, 49]);
+    }
+
+    #[test]
+    fn regions_never_overlap() {
+        for size in [256u64 << 20, 4300 << 20, 9 << 30] {
+            let files = [FileSpec { name: "persistence.conf", data: b"/ union\n" }];
+            let r = build(size, "writable", [7; 16], 1_800_000_000, &files).unwrap();
+            let mut spans: Vec<(u64, u64)> = r
+                .iter()
+                .map(|x| match x {
+                    Region::Bytes(o, d) => (*o, *o + d.len() as u64),
+                    Region::Zero(o, n) => (*o, *o + *n),
+                })
+                .collect();
+            spans.sort();
+            for w in spans.windows(2) {
+                assert!(w[0].1 <= w[1].0, "overlap {:?} {:?} at size {size}", w[0], w[1]);
+            }
+        }
     }
 
     #[test]
