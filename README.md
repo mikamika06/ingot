@@ -1,6 +1,6 @@
-# Ingot
+# Ingot, Rufus for Mac and Linux
 
-**Rufus for Mac and Linux:** the same window and options, Windows 11 and Linux boot USBs, from a 3.8 MB download (balenaEtcher's is 201 MB).
+**Rufus for Mac and Linux:** the same window and options, Windows 11 and Linux boot USBs, from a 3.8 MB download (balenaEtcher's is 201 MB). Rufus itself runs only on Windows; Ingot is a separate native app that makes Windows 10 and 11 installer USBs and Linux live USBs on a Mac or a Linux PC.
 
 <p align="center"><img src="docs/ingot-hero.gif" width="560" alt="Ingot with a Windows 11 ISO: the Rufus layout, the Windows options, the erase confirmation, progress, done, and the stick booting to Windows 11 Setup"></p>
 
@@ -39,9 +39,13 @@ The window is Rufus's: Device, Boot selection, Image option, Partition scheme, T
 - **Non bootable** formats a stick back to an empty FAT32 or exFAT drive. **Check device for bad blocks** writes and reads back 1 to 4 patterns over the whole drive first, which also catches fake-capacity sticks.
 - **Only removable and external drives are listed.** Internal disks, the disk the system runs from, APFS containers and anything Ingot is unsure about are refused, in the app and in the CLI, before anything is opened for writing.
 
-<p align="center"><img src="docs/windows-options.png" width="420" alt="The Windows options dialog"> <img src="docs/persistence.png" width="420" alt="An Ubuntu ISO with the persistent partition slider"></p>
+<p align="center"><img src="docs/windows-options.png" width="420" alt="The Customize Windows installation dialog over a Windows 11 ISO: remove the 4 GB RAM, Secure Boot and TPM 2.0 requirement, remove the online Microsoft account requirement, create a local account, regional options, disable data collection and disable BitLocker"> <img src="docs/persistence.png" width="420" alt="Ingot with an Ubuntu 26.10 ISO on a 32 GB stick and the persistent partition slider at 8 GB, GPT for BIOS or UEFI"></p>
 
 The same engine is a command line tool: `ingot list`, `ingot info <image>`, `ingot flash <image> <disk>`, `ingot download windows11`. In the Mac app it is `Ingot.app/Contents/Helpers/ingot` (a link to the app itself); the AppImage runs it with `./ingot-linux-x86_64.AppImage cli list`.
+
+## Is there a Rufus for Mac or Linux?
+
+Not from Rufus: it is a Windows program. Ingot is an independent app with Rufus's window and options for macOS (Apple silicon and Intel) and x86_64 Linux. It makes Windows 10 and 11 installer USBs for PCs, with Rufus's setup options, and Linux live USBs, with persistence for Ubuntu, Mint and Debian. balenaEtcher, the usual answer on a Mac, writes disk images but has no Windows installer mode. Ingot does not make macOS installers, and its Windows sticks are for PCs: an Apple silicon Mac cannot boot them.
 
 ## Proof
 
