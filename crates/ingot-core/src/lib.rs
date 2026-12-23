@@ -1,5 +1,7 @@
 pub mod access;
 mod buf;
+#[cfg(target_os = "linux")]
+mod dbus;
 pub mod download;
 mod error;
 pub mod exfat;

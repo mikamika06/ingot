@@ -591,7 +591,7 @@ fn cmd_flash(args: &Args, device: Option<String>, policy: Policy) -> Result<(), 
             last_pct = -1;
             if !matches!(p.phase, Phase::Writing | Phase::Verifying | Phase::PreparingFiles | Phase::CheckingBlocks) {
                 eprint!("{}...", p.phase.label());
-                if !tty {
+                if !tty || p.phase == Phase::Authorizing {
                     eprintln!();
                 }
                 return;

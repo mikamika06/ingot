@@ -328,10 +328,28 @@ them, so every rule is tested from fixtures, including real captures from a cont
   and blocks remounts while the disk is open. The opened device number and size are compared with the approved
   drive. Flushing is `fsync` plus `BLKFLSBUF`. Eject is `udisksctl power-off`, then `eject`; SD cards are only
   unmounted.
-- v0.1 needs root on Linux. Opening the disk through udisks2 (`Block.OpenDevice`, which asks polkit) would remove
-  that and is the planned next step.
-- The binaries link only libc, libm and libgcc_s; X11, Wayland, EGL/GL, xkbcommon and D-Bus are loaded at run time,
-  so the AppImage bundles none of them. Release builds run on Ubuntu 22.04 (glibc 2.35).
+- A normal user can write. The drive is first opened directly; if that is refused with `EACCES` or `EPERM` and the
+  process is not root, udisks2 is asked to open it (`org.freedesktop.UDisks2.Block.OpenDevice`, mode `rw`, flags
+  `O_EXCL | O_DIRECT`, on `/org/freedesktop/UDisks2/block_devices/<kernel name>`). udisks2 asks polkit (action
+  `org.freedesktop.udisks2.open-device`), polkit asks for a password, and the open descriptor comes back over D-Bus.
+  It goes through the same device number, sector size and size checks as a descriptor opened directly.
+  `--auth never` skips this.
+- The D-Bus client (`crates/ingot-core/src/dbus.rs`) is written by hand: a Unix socket to the system bus, SASL
+  `EXTERNAL`, `NEGOTIATE_UNIX_FD`, `Hello`, one method call with the `ALLOW_INTERACTIVE_AUTHORIZATION` header
+  flag, and the reply with its descriptor in `SCM_RIGHTS`. It adds about 37 KB to the stripped CLI and no
+  dependency. The wait for `OpenDevice` has no time limit, because a person is typing.
+- The password dialog belongs to the desktop's polkit agent. When stdin is a terminal and `pkttyagent` is
+  installed, it is started for this process with `--fallback` for the length of the call, so the password is asked
+  in the terminal if the session has no agent, and it is then stopped by its PID.
+- A dismissed dialog reads as a cancelled authorization when the agent reports it as dismissed (`lxpolkit` does
+  not: closing its window looks like a refusal, and the message covers both). Ctrl+C at the terminal prompt is also
+  a cancellation. A wrong password, or no way to ask for one, is an error that says so. If the system bus or udisks2 is not there, the message says to run with `sudo`.
+- `access::write_access()` reports a system password prompt when the bus has or can start
+  `org.freedesktop.UDisks2`, and otherwise that writing is unavailable, with the `sudo` command.
+- The binaries link only libc, libm and libgcc_s; X11, Wayland, EGL/GL and xkbcommon are loaded at run time. The
+  AppImage carries `libxkbcommon.so.0`, `libxkbcommon-x11.so.0` and `libxcb-xkb.so.1` (about 190 KB), which a
+  minimal desktop install may lack. `AppRun` puts each on the library path only when the system has no copy of its
+  own. Release builds run on Ubuntu 22.04 (glibc 2.35).
 
 Tests: 24 Linux guard tests from fixtures, including mutation checks (each rule broken on purpose makes a test
 fail). In an Ubuntu 24.04 VM with emulated USB, SD, SATA, NVMe, virtio, optical, floppy and loop devices, every

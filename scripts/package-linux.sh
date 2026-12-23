@@ -65,6 +65,12 @@ mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" "$APPDIR/usr/share/applications" "$
 cp target/release/ingot target/release/ingot-app "$APPDIR/usr/bin/"
 cp "$LIBWIM" "$APPDIR/usr/lib/"
 licenses "$APPDIR/usr/share/licenses/ingot"
+for soname in libxkbcommon.so.0 libxkbcommon-x11.so.0 libxcb-xkb.so.1; do
+  path=$(PATH="$PATH:/usr/sbin:/sbin" ldconfig -p | awk -v so="$soname" '$1 == so && /x86-64/ { print $NF; exit }')
+  [ -n "$path" ] || { echo "$soname is not installed on the build machine" >&2; exit 1; }
+  mkdir -p "$APPDIR/usr/lib/fallback/$soname"
+  cp -L "$path" "$APPDIR/usr/lib/fallback/$soname/$soname"
+done
 cp assets/ingot.png "$APPDIR/ingot.png"
 cp assets/ingot.png "$APPDIR/usr/share/icons/hicolor/512x512/apps/ingot.png"
 cat > "$APPDIR/ingot.desktop" <<'DESKTOP'
@@ -81,6 +87,14 @@ cp "$APPDIR/ingot.desktop" "$APPDIR/usr/share/applications/ingot.desktop"
 cat > "$APPDIR/AppRun" <<'APPRUN'
 #!/bin/sh
 HERE=$(dirname "$(readlink -f "$0")")
+for lib in "$HERE"/usr/lib/fallback/*; do
+  found=
+  for dir in /usr/lib/x86_64-linux-gnu /usr/lib64 /lib/x86_64-linux-gnu /lib64; do
+    if [ -e "$dir/${lib##*/}" ]; then found=1; fi
+  done
+  if [ -z "$found" ]; then LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi
+done
+if [ -n "${LD_LIBRARY_PATH:-}" ]; then export LD_LIBRARY_PATH; fi
 if [ "${1:-}" = "cli" ]; then
   shift
   exec "$HERE/usr/bin/ingot" "$@"

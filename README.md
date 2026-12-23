@@ -17,7 +17,7 @@ The Mac app is signed ad hoc, not notarized. If you downloaded it in a browser, 
 xattr -d com.apple.quarantine Ingot.app
 ```
 
-On Linux, v0.1 writes to drives as root: `chmod +x ingot-linux-x86_64.AppImage && sudo -E ./ingot-linux-x86_64.AppImage`.
+On Linux, run `chmod +x ingot-linux-x86_64.AppImage && ./ingot-linux-x86_64.AppImage`; your password is asked for when Ingot writes (needs udisks2 and polkit; without them, use `sudo -E`).
 
 ## What it does
 
