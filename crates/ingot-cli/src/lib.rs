@@ -589,7 +589,7 @@ fn cmd_flash(args: &Args, device: Option<String>, policy: Policy) -> Result<(), 
             }
             last_phase = p.phase;
             last_pct = -1;
-            if !matches!(p.phase, Phase::Writing | Phase::Verifying | Phase::PreparingFiles) {
+            if !matches!(p.phase, Phase::Writing | Phase::Verifying | Phase::PreparingFiles | Phase::CheckingBlocks) {
                 eprint!("{}...", p.phase.label());
                 if !tty {
                     eprintln!();
@@ -597,7 +597,7 @@ fn cmd_flash(args: &Args, device: Option<String>, policy: Policy) -> Result<(), 
                 return;
             }
         }
-        if !matches!(p.phase, Phase::Writing | Phase::Verifying | Phase::PreparingFiles) {
+        if !matches!(p.phase, Phase::Writing | Phase::Verifying | Phase::PreparingFiles | Phase::CheckingBlocks) {
             return;
         }
         let pct = (p.fraction * 100.0).floor() as i64;

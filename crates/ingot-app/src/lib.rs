@@ -205,6 +205,8 @@ pub struct App {
     label_edited: bool,
     picked: Picked,
     persistence_gib: u32,
+    check_blocks: bool,
+    block_passes: u8,
     drive: Option<Drive>,
     user_chose_drive: bool,
     large_ack: bool,
@@ -264,6 +266,8 @@ impl App {
             label_edited: false,
             picked: Picked::default(),
             persistence_gib: 0,
+            check_blocks: false,
+            block_passes: 1,
             drive: None,
             user_chose_drive: false,
             large_ack: false,
@@ -514,7 +518,7 @@ impl App {
             w.paused.store(true, Ordering::Relaxed);
         }
         let persistence = (self.persistence_gib > 0).then(|| self.persistence_gib as u64 * GIB);
-        let job = Job { boot: boot.clone(), layout: self.layout.clone(), persistence, setup, bad_blocks_passes: 0 };
+        let job = Job { boot: boot.clone(), layout: self.layout.clone(), persistence, setup, bad_blocks_passes: if self.check_blocks { self.block_passes } else { 0 } };
         let file_size = self.demo_target.as_ref().map(|_| drive.size);
         let shared = Arc::new(Mutex::new(JobState::default()));
         let cancel = Arc::new(AtomicBool::new(false));
@@ -898,6 +902,26 @@ impl App {
                 });
             });
         });
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 16.0;
+            let check = ui
+                .vertical(|ui| {
+                    ui.set_width(half);
+                    ui.add_space((FIELD_H - 26.0) / 2.0);
+                    widgets::check_row(ui, &p, &mut self.check_blocks, "Check device for bad blocks", None, !busy)
+                })
+                .inner;
+            ui.add_enabled_ui(!busy && self.check_blocks, |ui| {
+                let mut n = self.block_passes;
+                egui::ComboBox::from_id_salt("passes").width(half).selected_text(passes_text(n)).icon(widgets::chevron).show_ui(ui, |ui| {
+                    for k in 1..=4u8 {
+                        ui.selectable_value(&mut n, k, passes_text(k));
+                    }
+                }).response.labelled_by(check.id);
+                self.block_passes = n;
+            });
+        });
 
         if let WriteAccess::Unavailable { why, fix } = &self.access {
             ui.add_space(14.0);
@@ -996,9 +1020,13 @@ impl App {
         if let Some(r) = &self.running {
             let progress = lock(&r.shared).progress.clone();
             let phase = progress.as_ref().map(|x| x.phase).unwrap_or(Phase::Preparing);
-            let determinate = matches!(phase, Phase::Writing | Phase::Verifying | Phase::PreparingFiles);
+            let determinate = matches!(phase, Phase::Writing | Phase::Verifying | Phase::PreparingFiles | Phase::CheckingBlocks);
             let fraction = progress.as_ref().map(|x| x.fraction as f32).unwrap_or(0.0);
-            let color = if phase == Phase::Verifying { p.good } else { p.accent };
+            let color = match phase {
+                Phase::Verifying => p.good,
+                Phase::CheckingBlocks => p.warn,
+                _ => p.accent,
+            };
             let text = match (&progress, determinate) {
                 (Some(x), true) => format!("{}: {:.1}%", phase.label(), x.fraction * 100.0),
                 _ => phase_text(phase).to_string(),
@@ -1218,6 +1246,9 @@ impl App {
                 ui.set_width(426.0);
                 ui.label(RichText::new(layout_line(&boot, &self.layout, self.persistence_gib)).size(12.5).color(p.text));
                 ui.label(RichText::new(boots_where(&boot, &self.layout)).size(12.5).color(p.muted));
+                if self.check_blocks {
+                    ui.label(RichText::new(format!("First checks the whole drive for bad blocks ({}).", passes_text(self.block_passes))).size(12.5).color(p.warn));
+                }
             });
             ui.add_space(6.0);
             ui.label(RichText::new(format!("{} · {}", drive.node, drive_kind_text(&drive))).size(11.5).color(p.faint));
@@ -1508,7 +1539,7 @@ impl App {
                     ui.label(RichText::new("Asking the server…").size(12.5).color(p.muted));
                 }
                 _ => {
-                    ui.label(RichText::new(format!("Saved to {}", self.dl.dir.display())).size(12.0).color(p.muted));
+                    ui.label(RichText::new(format!("Saved to {}", tilde(&self.dl.dir))).size(12.0).color(p.muted));
                 }
             }
             ui.add_space(14.0);
@@ -1654,6 +1685,17 @@ fn file_dialog_available() -> bool {
     has("zenity") || has("kdialog") || std::path::Path::new("/usr/libexec/xdg-desktop-portal").exists() || std::path::Path::new("/usr/lib/xdg-desktop-portal").exists()
 }
 
+fn passes_text(n: u8) -> String {
+    if n == 1 { "1 pass".into() } else { format!("{n} passes") }
+}
+
+fn tilde(path: &std::path::Path) -> String {
+    match std::env::var_os("HOME").map(PathBuf::from) {
+        Some(home) if path.starts_with(&home) => format!("~/{}", path.strip_prefix(&home).map(|p| p.display().to_string()).unwrap_or_default()),
+        _ => path.display().to_string(),
+    }
+}
+
 fn open_url(url: &str) {
     let tool = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
     let _ = std::process::Command::new(tool).arg(url).spawn();
@@ -1736,6 +1778,7 @@ fn phase_text(phase: Phase) -> &'static str {
         Phase::Syncing => "Flushing to the drive…",
         Phase::Verifying => "Verifying…",
         Phase::Ejecting => "Ejecting…",
+        Phase::CheckingBlocks => "Checking for bad blocks…",
         Phase::Done => "Done",
     }
 }

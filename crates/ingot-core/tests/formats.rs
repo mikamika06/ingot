@@ -274,3 +274,29 @@ fn output_file_may_not_be_the_image_itself() {
     assert!(matches!(e, Error::Refused(_)), "{e}");
     assert_eq!(std::fs::read(&raw).unwrap(), before, "the image must be untouched");
 }
+
+#[test]
+fn bad_block_passes_run_before_the_image_is_written() {
+    use ingot_core::job::{Boot, Job, default_layout, run};
+    let src = small_raw("bb-src.img", 2 * 1024 * 1024 + 512, 41);
+    let out = images_dir().join("bb-out.img");
+    let _ = std::fs::remove_file(&out);
+    let info = image::inspect(&src).unwrap();
+    let boot = Boot::Image { info, live: None };
+    let layout = default_layout(&boot, Some(8 << 20));
+    let job = Job { boot, layout, persistence: None, setup: Default::default(), bad_blocks_passes: 2 };
+    let opts = FlashOptions { file_size: Some(8 << 20), eject: false, ..Default::default() };
+    let mut checked = 0f64;
+    let mut on = |p: &ingot_core::Progress| {
+        if p.phase == ingot_core::Phase::CheckingBlocks {
+            checked = checked.max(p.fraction);
+        }
+    };
+    let report = run(&job, &Destination::File(out.clone()), &opts, &AtomicBool::new(false), &mut on).unwrap();
+    assert!(checked > 0.99, "bad block progress reached {checked}");
+    assert_eq!(report.image_bytes, std::fs::metadata(&src).unwrap().len());
+    let written = std::fs::read(&out).unwrap();
+    let original = std::fs::read(&src).unwrap();
+    assert_eq!(&written[..original.len()], &original[..]);
+    let _ = std::fs::remove_file(&out);
+}

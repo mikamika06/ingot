@@ -131,6 +131,7 @@ pub enum Phase {
     Syncing,
     Verifying,
     Ejecting,
+    CheckingBlocks,
     Done,
 }
 
@@ -146,6 +147,7 @@ impl Phase {
             Phase::Syncing => "Flushing",
             Phase::Verifying => "Verifying",
             Phase::Ejecting => "Ejecting",
+            Phase::CheckingBlocks => "Checking for bad blocks",
             Phase::Done => "Done",
         }
     }
@@ -620,6 +622,47 @@ impl Read for PatchReader {
         self.pos = hi;
         Ok(n)
     }
+}
+
+struct Pattern {
+    byte: u8,
+    left: u64,
+}
+
+impl Read for Pattern {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = (buf.len() as u64).min(self.left) as usize;
+        buf[..n].fill(self.byte);
+        self.left -= n as u64;
+        Ok(n)
+    }
+}
+
+pub(crate) fn check_pattern(
+    dest: &Destination,
+    byte: u8,
+    opts: &FlashOptions,
+    cancel: &AtomicBool,
+    on_progress: &mut dyn FnMut(&Progress),
+) -> Result<(), Error> {
+    let mut tracker = Tracker::new(on_progress);
+    tracker.phase(Phase::Preparing);
+    let size = match dest {
+        Destination::Device(a) => a.drive().size,
+        Destination::File(_) => opts.file_size.ok_or_else(|| Error::System("checking a file for bad blocks needs a size".into()))?,
+    };
+    let opened = open_target(dest, &[], "a bad block check", Some(size), Some(size), opts, cancel, &mut tracker)?;
+    let counter = Counter::default();
+    let payload = Payload {
+        reader: Box::new(Pattern { byte, left: size }),
+        consumed: &counter,
+        source_total: size,
+        image_total: Some(size),
+        tail: None,
+        extra: Vec::new(),
+    };
+    let check = FlashOptions { verify: true, eject: false, ..opts.clone() };
+    write_and_finish(opened, dest, payload, &check, cancel, &mut tracker).map(|_| ())
 }
 
 pub(crate) fn write_and_finish(

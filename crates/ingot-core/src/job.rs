@@ -253,6 +253,29 @@ pub fn run(
         job.layout.label,
         job.layout.cluster.map(|c| c.to_string()).unwrap_or_else(|| "default".into())
     );
+    let passes = job.bad_blocks_passes.min(4);
+    for pass in 0..passes {
+        let byte = [0x55u8, 0xaa, 0xff, 0x00][pass as usize];
+        crate::log!("Bad block check, pass {} of {passes}: writing 0x{byte:02X} over the whole drive and reading it back", pass + 1);
+        let mut wrap = |p: &Progress| {
+            let mut q = p.clone();
+            if matches!(q.phase, crate::Phase::Writing | crate::Phase::Verifying) {
+                let half = if q.phase == crate::Phase::Verifying { 0.5 } else { 0.0 };
+                q.fraction = (pass as f64 + half + q.fraction * 0.5) / passes as f64;
+                q.phase = crate::Phase::CheckingBlocks;
+            }
+            on_progress(&q);
+        };
+        match flash::check_pattern(dest, byte, opts, cancel, &mut wrap) {
+            Ok(()) => crate::log!("Bad block check, pass {}: no bad blocks", pass + 1),
+            Err(Error::VerifyMismatch { offset, .. }) => {
+                return Err(Error::System(format!(
+                    "Bad blocks found: the drive did not keep the 0x{byte:02X} test pattern near byte {offset}. It is faulty or holds less than it claims; do not use it."
+                )));
+            }
+            Err(e) => return Err(e),
+        }
+    }
     match &job.boot {
         Boot::Windows(w) => {
             let layout = windows::WinLayout {
