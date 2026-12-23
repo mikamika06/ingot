@@ -336,7 +336,7 @@ them, so every rule is tested from fixtures, including real captures from a cont
   `--auth never` skips this.
 - The D-Bus client (`crates/ingot-core/src/dbus.rs`) is written by hand: a Unix socket to the system bus, SASL
   `EXTERNAL`, `NEGOTIATE_UNIX_FD`, `Hello`, one method call with the `ALLOW_INTERACTIVE_AUTHORIZATION` header
-  flag, and the reply with its descriptor in `SCM_RIGHTS`. It adds about 25 KB to the stripped CLI and no
+  flag, and the reply with its descriptor in `SCM_RIGHTS`. It adds about 37 KB to the stripped CLI and no
   dependency. The wait for `OpenDevice` has no time limit, because a person is typing.
 - The password dialog belongs to the desktop's polkit agent. When stdin is a terminal and `pkttyagent` is
   installed, it is started for this process with `--fallback` for the length of the call, so the password is asked
