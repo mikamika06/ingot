@@ -159,6 +159,21 @@ impl Drop for Wim<'_> {
 struct Ctx<'a> {
     report: &'a mut dyn FnMut(u64, u64),
     cancel: &'a AtomicBool,
+    part_size: u64,
+    split: Option<(u64, u64)>,
+    last: u64,
+}
+
+impl Ctx<'_> {
+    fn new<'a>(report: &'a mut dyn FnMut(u64, u64), cancel: &'a AtomicBool, part_size: u64) -> Ctx<'a> {
+        Ctx { report, cancel, part_size, split: None, last: 0 }
+    }
+
+    fn emit(&mut self, done: u64, total: u64) {
+        let done = done.min(total).max(self.last);
+        self.last = done;
+        (self.report)(done, total);
+    }
 }
 
 extern "C" fn on_progress(msg: c_int, info: *mut c_void, ctx: *mut c_void) -> c_int {
@@ -167,16 +182,28 @@ extern "C" fn on_progress(msg: c_int, info: *mut c_void, ctx: *mut c_void) -> c_
     }
     let ctx = unsafe { &mut *(ctx as *mut Ctx<'_>) };
     let words = info as *const u64;
-    let pair = unsafe {
+    unsafe {
         match msg {
-            MSG_WRITE_STREAMS => Some((*words.add(2), *words)),
-            MSG_SPLIT_BEGIN_PART | MSG_SPLIT_END_PART => Some((*words.add(1), *words)),
-            MSG_VERIFY_STREAMS => Some((*words.add(4), *words.add(2))),
-            _ => None,
+            MSG_SPLIT_BEGIN_PART | MSG_SPLIT_END_PART => {
+                let (total, done) = (*words, *words.add(1));
+                ctx.split = Some((done, total));
+                ctx.emit(done, total);
+            }
+            MSG_WRITE_STREAMS => {
+                let (total, done) = (*words, *words.add(2));
+                match ctx.split {
+                    Some((base, all)) if total > 0 => {
+                        let span = ctx.part_size.min(all.saturating_sub(base));
+                        let within = (span as f64 * (done as f64 / total as f64)) as u64;
+                        ctx.emit(base + within, all);
+                    }
+                    Some(_) => {}
+                    None => ctx.emit(done, total),
+                }
+            }
+            MSG_VERIFY_STREAMS => ctx.emit(*words.add(4), *words.add(2)),
+            _ => {}
         }
-    };
-    if let Some((done, total)) = pair {
-        (ctx.report)(done, total);
     }
     if ctx.cancel.load(Ordering::Relaxed) { STATUS_ABORT } else { STATUS_CONTINUE }
 }
@@ -210,7 +237,7 @@ pub fn split(
 ) -> Result<Vec<PathBuf>, Error> {
     let api = load()?;
     let wim = open(api, source)?;
-    let mut ctx = Ctx { report, cancel };
+    let mut ctx = Ctx::new(report, cancel, part_size);
     unsafe { (api.register_progress)(wim.ptr, Some(on_progress), &mut ctx as *mut Ctx<'_> as *mut c_void) };
     let out = cpath(first_part)?;
     let rc = unsafe { (api.split)(wim.ptr, out.as_ptr(), part_size, 0) };
@@ -247,7 +274,7 @@ pub fn verify_split(first_part: &Path, report: &mut dyn FnMut(u64, u64), cancel:
         let rc = unsafe { (api.reference)(wim.ptr, globs.as_ptr(), 1, REF_FLAG_GLOB_ENABLE | REF_FLAG_GLOB_ERR_ON_NOMATCH, 0) };
         check(api, rc, "wimlib could not open the other parts")?;
     }
-    let mut ctx = Ctx { report, cancel };
+    let mut ctx = Ctx::new(report, cancel, 0);
     unsafe { (api.register_progress)(wim.ptr, Some(on_progress), &mut ctx as *mut Ctx<'_> as *mut c_void) };
     let rc = unsafe { (api.verify)(wim.ptr, 0) };
     check(api, rc, "The split Windows image failed verification")
