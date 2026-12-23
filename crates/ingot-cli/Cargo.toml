@@ -4,6 +4,14 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[lib]
+name = "ingot_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ingot"
+path = "src/main.rs"
+
 [dependencies]
 ingot-core = { version = "0.1.0", path = "../ingot-core" }
 libc = "0.2.192"

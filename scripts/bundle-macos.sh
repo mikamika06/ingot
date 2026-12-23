@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-nice -n 15 cargo build -j "${JOBS:-4}" --release --locked -p ingot-app -p ingot
+nice -n 15 cargo build -j "${JOBS:-4}" --release --locked -p ingot-app
 APP=dist/Ingot.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -55,11 +55,9 @@ if [ -f "$APP/Contents/Frameworks/libwim.15.dylib" ]; then
   codesign --force --sign - "$APP/Contents/Frameworks/libwim.15.dylib" >/dev/null 2>&1 || true
 fi
 mkdir -p "$APP/Contents/Helpers"
-cp target/release/ingot "$APP/Contents/Helpers/ingot"
-codesign --force --sign - "$APP/Contents/Helpers/ingot" >/dev/null 2>&1 || true
+ln -s ../MacOS/Ingot "$APP/Contents/Helpers/ingot"
 codesign --force --sign - "$APP" >/dev/null 2>&1 || echo "ad-hoc signing skipped"
-cp target/release/ingot dist/ingot
 BYTES=$(find "$APP" -type f -exec stat -f %z {} + | awk '{s += $1} END {print s}')
 echo "app bundle: $BYTES bytes in files, $(du -sk "$APP" | cut -f1) KiB on disk ($APP)"
 echo "app binary: $(stat -f %z "$APP/Contents/MacOS/Ingot") bytes"
-echo "cli:        $(stat -f %z "$APP/Contents/Helpers/ingot") bytes (Contents/Helpers/ingot)"
+echo "cli:        Contents/Helpers/ingot -> $(readlink "$APP/Contents/Helpers/ingot")"

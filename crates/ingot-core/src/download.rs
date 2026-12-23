@@ -101,12 +101,19 @@ pub fn products() -> Vec<Product> {
     .collect()
 }
 
+#[allow(deprecated)]
 fn agent() -> ureq::Agent {
     let config = ureq::Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(20)))
         .timeout_recv_response(Some(Duration::from_secs(60)))
         .user_agent(UA)
         .http_status_as_error(false)
+        .tls_config(
+            ureq::tls::TlsConfig::builder()
+                .provider(ureq::tls::TlsProvider::Rustls)
+                .unversioned_rustls_crypto_provider(std::sync::Arc::new(rustls::crypto::ring::default_provider()))
+                .build(),
+        )
         .build();
     ureq::Agent::new_with_config(config)
 }

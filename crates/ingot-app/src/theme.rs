@@ -5,6 +5,7 @@ use eframe::egui::{self, Color32, FontData, FontDefinitions, FontFamily, FontId,
 #[derive(Clone)]
 pub struct Palette {
     pub bg: Color32,
+    pub footer: Color32,
     pub card: Color32,
     pub border: Color32,
     pub border_strong: Color32,
@@ -16,7 +17,6 @@ pub struct Palette {
     pub accent_soft: Color32,
     pub on_accent: Color32,
     pub good: Color32,
-    pub good_soft: Color32,
     pub bad: Color32,
     pub bad_hover: Color32,
     pub bad_soft: Color32,
@@ -36,6 +36,7 @@ impl Palette {
         if dark {
             Palette {
                 bg: rgb(23, 23, 22),
+                footer: rgb(29, 29, 28),
                 card: rgb(33, 33, 32),
                 border: rgb(52, 52, 50),
                 border_strong: rgb(72, 72, 69),
@@ -47,7 +48,6 @@ impl Palette {
                 accent_soft: rgb(58, 38, 27),
                 on_accent: rgb(255, 255, 255),
                 good: rgb(60, 196, 124),
-                good_soft: rgb(27, 54, 39),
                 bad: rgb(240, 82, 72),
                 bad_hover: rgb(255, 101, 91),
                 bad_soft: rgb(62, 31, 29),
@@ -60,6 +60,7 @@ impl Palette {
         } else {
             Palette {
                 bg: rgb(245, 245, 243),
+                footer: rgb(237, 237, 234),
                 card: rgb(255, 255, 255),
                 border: rgb(226, 226, 222),
                 border_strong: rgb(204, 204, 199),
@@ -71,7 +72,6 @@ impl Palette {
                 accent_soft: rgb(253, 238, 228),
                 on_accent: rgb(255, 255, 255),
                 good: rgb(30, 142, 78),
-                good_soft: rgb(226, 245, 234),
                 bad: rgb(208, 49, 45),
                 bad_hover: rgb(184, 38, 34),
                 bad_soft: rgb(252, 232, 231),
@@ -167,9 +167,31 @@ pub fn install_style(ctx: &egui::Context) {
             v.override_text_color = None;
             v.selection.bg_fill = p.accent_soft;
             v.selection.stroke.color = p.accent;
-            v.widgets.inactive.bg_stroke.color = p.border_strong;
-            v.widgets.hovered.bg_stroke.color = p.accent;
-            v.widgets.active.bg_stroke.color = p.accent;
+            v.popup_shadow = egui::Shadow { offset: [0, 6], blur: 18, spread: 0, color: egui::Color32::from_black_alpha(if theme == Theme::Dark { 90 } else { 34 }) };
+            v.menu_corner_radius = egui::CornerRadius::same(9);
+            v.window_stroke = egui::Stroke::new(1.0, p.border);
+            v.text_cursor.stroke.color = p.accent;
+            for (w, stroke, fill) in [
+                (&mut v.widgets.noninteractive, p.border, p.card),
+                (&mut v.widgets.inactive, p.border_strong, p.card),
+                (&mut v.widgets.hovered, p.accent, p.card),
+                (&mut v.widgets.active, p.accent, p.hover),
+                (&mut v.widgets.open, p.accent, p.card),
+            ] {
+                w.bg_stroke = egui::Stroke::new(1.0, stroke);
+                w.weak_bg_fill = fill;
+                w.bg_fill = fill;
+                w.corner_radius = egui::CornerRadius::same(7);
+                w.expansion = 0.0;
+            }
+            v.widgets.noninteractive.bg_stroke.color = p.border;
+            v.widgets.inactive.fg_stroke.color = p.text;
+            v.widgets.hovered.fg_stroke.color = p.text;
+            v.widgets.active.fg_stroke.color = p.text;
+            v.widgets.open.fg_stroke.color = p.text;
+            v.widgets.noninteractive.fg_stroke.color = p.text;
+            v.slider_trailing_fill = true;
+            v.disabled_alpha = 0.55;
         });
     }
 }

@@ -64,6 +64,30 @@ pub fn human_rate(bytes_per_sec: f64) -> String {
 pub mod testing {
     use std::path::Path;
 
+    pub fn demo_drive(id: &str, name: &str, bus: &str, size: u64) -> crate::Drive {
+        crate::Drive {
+            id: id.to_string(),
+            node: format!("/dev/{id}"),
+            raw_node: format!("/dev/r{id}"),
+            name: name.to_string(),
+            bus: bus.to_string(),
+            size,
+            block_size: 512,
+            kind: crate::DriveKind::Removable,
+            large: false,
+            volumes: Vec::new(),
+            fingerprint: crate::guard::Fingerprint {
+                size,
+                block_size: 512,
+                media_name: Some(name.to_string()),
+                bus: Some(bus.to_string()),
+                tree_path: None,
+                registry_name: None,
+                kind: crate::DriveKind::Removable,
+            },
+        }
+    }
+
     pub fn xz_uncompressed_size(path: &Path) -> Option<(u32, u64)> {
         let f = std::fs::File::open(path).ok()?;
         let len = f.metadata().ok()?.len();
