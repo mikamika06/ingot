@@ -279,3 +279,37 @@ pub fn verify_split(first_part: &Path, report: &mut dyn FnMut(u64, u64), cancel:
     let rc = unsafe { (api.verify)(wim.ptr, 0) };
     check(api, rc, "The split Windows image failed verification")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn send(ctx: &mut Ctx<'_>, msg: c_int, words: [u64; 9]) {
+        let mut w = words;
+        on_progress(msg, w.as_mut_ptr() as *mut c_void, ctx as *mut Ctx<'_> as *mut c_void);
+    }
+
+    #[test]
+    fn split_progress_only_moves_forward() {
+        let cancel = AtomicBool::new(false);
+        let mut seen: Vec<(u64, u64)> = Vec::new();
+        let mut report = |d: u64, t: u64| seen.push((d, t));
+        let gib = 1u64 << 30;
+        let mut ctx = Ctx::new(&mut report, &cancel, 4 * gib);
+        send(&mut ctx, MSG_SPLIT_BEGIN_PART, [8 * gib, 0, 0, 0, 0, 0, 0, 0, 0]);
+        for k in 0..=10 {
+            send(&mut ctx, MSG_WRITE_STREAMS, [4 * gib, 0, 4 * gib * k / 10, 0, 0, 0, 0, 0, 0]);
+        }
+        send(&mut ctx, MSG_SPLIT_END_PART, [8 * gib, 4 * gib, 0, 0, 0, 0, 0, 0, 0]);
+        send(&mut ctx, MSG_SPLIT_BEGIN_PART, [8 * gib, 4 * gib, 0, 0, 0, 0, 0, 0, 0]);
+        for k in 0..=10 {
+            send(&mut ctx, MSG_WRITE_STREAMS, [8 * gib, 0, 8 * gib * k / 10, 0, 0, 0, 0, 0, 0]);
+        }
+        send(&mut ctx, MSG_SPLIT_END_PART, [8 * gib, 8 * gib, 0, 0, 0, 0, 0, 0, 0]);
+        drop(ctx);
+        assert!(seen.windows(2).all(|w| w[0].0 <= w[1].0), "{seen:?}");
+        assert!(seen.iter().all(|(d, t)| *t == 8 * gib && d <= t));
+        assert_eq!(seen.last(), Some(&(8 * gib, 8 * gib)));
+        assert!(seen.iter().any(|(d, _)| *d > 2 * gib && *d < 4 * gib));
+    }
+}
