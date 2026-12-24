@@ -1,0 +1,79 @@
+<section class="hero page-hero" aria-labelledby="h-top">
+  <div class="wrap">
+    <div class="hero-copy">
+      {{crumbs}}
+      <h1 id="h-top">Install Windows 11 without a Microsoft account, from a USB stick</h1>
+      <p class="lead">Ingot can write answers for Windows Setup onto the installer stick, including Rufus's options "Remove the online Microsoft account requirement" and "Create a local account" with a name you choose. They go into an autounattend.xml that Setup reads from the stick. Both act late in setup; so far they are checked against Microsoft's schema and rules, not yet by a finished install.</p>
+      {{downloads}}
+    </div>
+    <div class="art">{{stage:idle}}</div>
+  </div>
+</section>
+
+<section class="sec" id="six-options" aria-labelledby="h-six">
+  <div class="wrap cols">
+    <div class="prose reveal">
+      <h2 id="h-six">The six options</h2>
+      <p>START opens this dialog for any Windows 10 or 11 ISO. Every box starts unticked.</p>
+      <table class="table">
+        <thead><tr><th scope="col">Option</th><th scope="col">What Ingot writes</th></tr></thead>
+        <tbody>
+          <tr><td>Remove the TPM 2.0, Secure Boot and 4 GB RAM checks</td><td>Registry values <code>BypassTPMCheck</code>, <code>BypassSecureBootCheck</code> and <code>BypassRAMCheck</code> under <code>LabConfig</code>, set while Setup starts.</td></tr>
+          <tr><td>Remove the online Microsoft account requirement</td><td>Hides the online account screens and sets <code>BypassNRO</code>.</td></tr>
+          <tr><td>Create a local account</td><td>An administrator account with the name you type, an empty password and "change password at next sign-in".</td></tr>
+          <tr><td>Same regional options as this computer</td><td>Your keyboard, region and time zone, read from this Mac or Linux PC. The display language stays the image's.</td></tr>
+          <tr><td>Turn off data collection, skip privacy questions</td><td>The privacy settings answered as off, so Setup does not ask.</td></tr>
+          <tr><td>Turn off BitLocker device encryption</td><td>Stops Windows from encrypting the drive on its own after install.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="figure reveal">
+      <div class="frame"><img src="{{base}}img/ingot-window-windows-options.webp" width="1120" height="1494" loading="lazy" decoding="async" alt="The Customize Windows installation dialog: remove the 4 GB RAM, Secure Boot and TPM 2.0 requirement, remove the online Microsoft account requirement, create a local account, regional options, disable data collection and disable BitLocker"></div>
+      <figcaption>Rufus's wording, in Ingot's window. Ticked options go into autounattend.xml on the drive.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="no-password" aria-labelledby="h-pw">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-pw">No password on the stick</h2>
+      <p>The local account starts with no password, and Windows asks you to set one the first time you sign in. Nothing secret is written to the stick. Account names are checked before writing: 1 to 20 characters, none of the characters Windows forbids, and no reserved names.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="proven" aria-labelledby="h-proven">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-proven">What is proven and what is not</h2>
+      <p>The TPM, Secure Boot and RAM bypass worked in QEMU: on a virtual PC with no TPM, no Secure Boot and 2 GB of RAM, Setup with the option went past the requirements check, and without it Setup stopped there. The answer file was read, because Setup skipped its language pages.</p>
+    </div>
+    <figure class="figure wide">
+      <div class="wipe">
+        <img src="{{base}}img/windows-11-ltsc-without-options.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Without options, Windows 11 Setup stops at This PC doesn't currently meet Windows 11 system requirements">
+        <img class="after" src="{{base}}img/windows-11-ltsc-with-options.webp" width="1280" height="800" loading="lazy" decoding="async" alt="With the checks removed, Windows 11 Setup goes on to the licence terms">
+        <span class="handle" aria-hidden="true"></span>
+        <span class="tag l" aria-hidden="true">Without options</span>
+        <span class="tag r" aria-hidden="true">With the checks removed</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare Windows Setup without and with Ingot's options">
+      </div>
+      <figcaption>The Windows 11 Enterprise LTSC evaluation ISO on the same QEMU PC, written as a USB stick without and with the options. Drag to compare.</figcaption>
+    </figure>
+    <div class="prose reveal" style="margin-top:48px">
+      <p>The account, privacy and BitLocker options act after the licence page, and no install has been run to the desktop yet. They are checked by tests instead: all 63 combinations of options, for amd64, arm64 and x86, against the documented rules and against Microsoft's unattend schema.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sources" aria-labelledby="h-src">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-src">Where the settings come from</h2>
+      <p>Every setting, pass and value follows Microsoft Learn's unattend reference. The <code>LabConfig</code> and <code>BypassNRO</code> registry values are the only undocumented pieces. The full table, with the exact settings, is in <a href="{{repo}}/blob/main/DESIGN.md#64-windows-setup-options">DESIGN.md</a>.</p>
+      <p>Make the stick: <a href="{{base}}windows-11-usb-on-mac/">on a Mac</a> or <a href="{{base}}windows-11-usb-on-linux/">on Linux</a>. See also <a href="{{base}}#not-yet">what is not done yet</a>.</p>
+    </div>
+  </div>
+</section>
+
+{{faq}}

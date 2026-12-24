@@ -2,7 +2,15 @@ name: ci
 
 on:
   push:
+    paths-ignore:
+      - "site/**"
+      - "scripts/build-site.py"
+      - ".github/workflows/pages.yml"
   pull_request:
+    paths-ignore:
+      - "site/**"
+      - "scripts/build-site.py"
+      - ".github/workflows/pages.yml"
 
 permissions:
   contents: read

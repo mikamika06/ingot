@@ -1,0 +1,125 @@
+<section class="hero page-hero" aria-labelledby="h-top">
+  <div class="wrap">
+    <div class="hero-copy">
+      {{crumbs}}
+      <h1 id="h-top">Rufus for Mac</h1>
+      <p class="lead">There is no Rufus for Mac: Rufus is a Windows program. Ingot gives the Mac the same window and options. Pick a Windows or Linux ISO, pick the USB stick and press START; Ingot writes it, reads every byte back and ejects it. It is a 3.8 MB download for Apple silicon and Intel Macs.</p>
+      {{downloads}}
+    </div>
+    <div class="art">{{stage:idle}}</div>
+  </div>
+</section>
+
+<section class="sec" id="download" aria-labelledby="h-dl">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-dl">Download for Apple silicon or Intel</h2>
+      <p>There is one zip for each kind of Mac. The app is signed ad hoc, not notarized, so macOS keeps a downloaded copy in quarantine: run the line below once after unzipping.</p>
+    </div>
+    <div class="install">
+      <div class="cmd">
+        <h3>Apple silicon, M1 and later</h3>
+        <p><a href="{{rel}}ingot-macos-arm64.zip">ingot-macos-arm64.zip</a>, 3.8 MB.</p>
+        <pre>xattr -d com.apple.quarantine Ingot.app</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="cmd">
+        <h3>Intel Mac</h3>
+        <p><a href="{{rel}}ingot-macos-x86_64.zip">ingot-macos-x86_64.zip</a>.</p>
+        <pre>xattr -d com.apple.quarantine Ingot.app</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tour" id="burn" aria-labelledby="h-burn">
+  <div class="wrap">
+    <div class="tour-shot">
+      <div class="shot">
+        <img src="{{base}}img/ingot-window-windows-11.webp" data-k="main" width="1120" height="1494" loading="lazy" decoding="async" alt="Ingot's window on a Mac with a Windows 11 26H2 ISO selected and a 32 GB USB stick under Device">
+        <span class="ring" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="sec-head">
+        <h2 id="h-burn">Burn an ISO to a USB stick on a Mac</h2>
+        <p>Three steps in one window, the same order as in Rufus.</p>
+      </div>
+      <article class="step" data-ring="3.6,18.9,88.9,5.2">
+        <h3>1. Pick the image</h3>
+        <p>Press SELECT and choose the ISO, or drop it on the window. The arrow next to SELECT downloads Windows 11 or 10 from Microsoft, or Ubuntu, Kubuntu, Xubuntu, Mint, Debian and Fedora from their own servers.</p>
+      </article>
+      <article class="step" data-ring="3.6,10.0,92.9,5.1">
+        <h3>2. Pick the stick</h3>
+        <p>Choose it under Device. Only removable and external drives are listed; the Mac's own disk never shows up.</p>
+      </article>
+      <article class="step" data-ring="3.6,80.4,92.9,12.6">
+        <h3>3. Press START</h3>
+        <p>Ingot names the drive and asks once more. macOS then asks for your admin password in its own dialog, for that one disk. Ingot writes the image, reads every byte back to check it and ejects the stick.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-win">
+  <div class="wrap cols">
+    <div class="prose reveal">
+      <h2 id="h-win">Windows 11 sticks</h2>
+      <p>A Windows 10 or 11 ISO becomes a FAT32 stick for UEFI or BIOS PCs, with the 8.2 GB <code>install.wim</code> split so it fits. Rufus's setup options, such as removing the TPM check, are one tick away.</p>
+      <p><a href="{{base}}windows-11-usb-on-mac/">Create a Windows 11 bootable USB on a Mac</a></p>
+    </div>
+    <div class="prose reveal">
+      <h2 id="h-linux">Linux sticks, with persistence</h2>
+      <p>Linux ISOs are written byte for byte. Ubuntu, Mint and Debian live ISOs can also keep your files across reboots, with a slider under Boot selection.</p>
+      <p><a href="{{base}}ubuntu-persistent-usb/">Make an Ubuntu live USB with persistence</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-measured">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-measured">Measured on a Mac</h2>
+      <p>On an Apple M4 Max with macOS 27.2.1, against balenaEtcher 2.1.12. Bars are to scale.</p>
+    </div>
+    <div class="sizes">
+      <div class="size-row">
+        <h3>Mac download</h3>
+        <div class="sbar ingot" style="--v:3.8"><i></i><span>Ingot, 3.8 MB zip</span></div>
+        <div class="sbar etcher" style="--v:201.4"><i></i><span>balenaEtcher, 201.4 MB DMG</span></div>
+      </div>
+      <div class="size-row">
+        <h3>Installed</h3>
+        <div class="sbar ingot" style="--v:7.4"><i></i><span>Ingot, 7.4 MB with the app, CLI and wimlib</span></div>
+        <div class="sbar etcher" style="--v:545.9"><i></i><span>balenaEtcher, 545.9 MB</span></div>
+      </div>
+    </div>
+    <div class="measured">
+      <div class="reveal">
+        <ul>
+          <li><b>161 ms to the first frame on screen</b>Median over 15 launches.</li>
+          <li><b>121 MiB for the idle app window</b>24 MB peak for the CLI writing a 1 GiB image.</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <ul>
+          <li><b>1 GiB raw image to a RAM disk</b>Written in 0.13 to 0.26 s and read back in 0.06 to 0.10 s (3 runs); <code>cp</code> to the same raw device took 0.26 to 0.27 s. A real USB stick is far slower than either.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-disks">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-disks">Which disks it will touch</h2>
+      <p>Only removable and external drives. The disk macOS runs from, APFS containers and internal disks are refused, in the app and in the command line, before anything is opened for writing; anything Ingot is unsure about is refused too. The check runs again right before the disk is opened, right after, and before eject, so a stick swapped in the meantime is not written.</p>
+      <p>An SD card in a Mac's built-in card slot reports itself as internal, so it is refused on purpose.</p>
+      <p>Ingot never runs as root on the Mac: writing goes through Apple's <code>authopen</code>, which hands Ingot that one disk after you type your password. See also <a href="{{base}}#not-yet">what is not done yet</a> and <a href="{{base}}vs-etcher/">Ingot vs balenaEtcher</a>.</p>
+    </div>
+  </div>
+</section>
+
+{{faq}}

@@ -1,0 +1,166 @@
+{
+  "pages": [
+    {
+      "slug": "",
+      "src": "index.html",
+      "link": "Ingot, Rufus for Mac and Linux",
+      "crumb": "Ingot",
+      "title": "Ingot: Rufus for Mac and Linux, a 3.8 MB USB maker",
+      "description": "Ingot makes Windows 11 and Linux boot USBs on macOS and Linux with Rufus's window and options. A 3.8 MB download; balenaEtcher's is 201 MB. Free.",
+      "og_title": "Ingot: Rufus for Mac and Linux",
+      "og_description": "Windows 11 and Linux boot USBs on macOS and Linux, with Rufus's window and options. A 3.8 MB download; balenaEtcher's is 201 MB.",
+      "lead": "Rufus only runs on Windows. Ingot brings its window and options to macOS and Linux: pick an ISO, pick the stick, press START. It makes Windows 10 and 11 installer sticks, with Rufus's setup options, Linux live sticks with persistence, and plain disk images, then reads every byte back. The Mac download is 3.8 MB.",
+      "siblings": ["kerf", "terrella"],
+      "software": {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Ingot",
+        "description": "Rufus for Mac and Linux: a native bootable USB maker with Rufus's window and options for Windows 10 and 11 installer sticks, Linux live sticks with persistence and disk images. A 3.8 MB download.",
+        "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "Bootable USB creator",
+        "operatingSystem": "macOS, Linux",
+        "softwareVersion": "0.1.0",
+        "fileSize": "3.8 MB",
+        "downloadUrl": "https://github.com/mikamika06/ingot/releases/latest",
+        "installUrl": "https://mikamika06.github.io/ingot/#install",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "isAccessibleForFree": true,
+        "license": "https://github.com/mikamika06/ingot/blob/main/LICENSE-MIT",
+        "url": "https://mikamika06.github.io/ingot/",
+        "sameAs": ["https://github.com/mikamika06/ingot"],
+        "image": "https://mikamika06.github.io/ingot/og.png",
+        "screenshot": [
+          "https://mikamika06.github.io/ingot/img/windows-options.png",
+          "https://mikamika06.github.io/ingot/img/persistence.png",
+          "https://mikamika06.github.io/ingot/img/windows-26h2-boot.png"
+        ],
+        "featureList": "Windows 10 and 11 installer USB, install.wim split for FAT32, Windows setup options, Linux live USB with persistence, disk image writing with read-back check, ISO download, bad blocks check",
+        "author": {"@type": "Person", "name": "mikamika06", "url": "https://github.com/mikamika06"}
+      },
+      "faq": [
+        {"q": "Is there a Rufus alternative for Mac and Linux?", "a": "Rufus itself runs only on Windows. Ingot is a free, native app for macOS and Linux with Rufus's window and options: it makes Windows 10 and 11 installer sticks, Linux live sticks with persistence and plain disk images, and checks every byte after writing."},
+        {"q": "Is Ingot made by the Rufus developer?", "a": "No. Ingot is an independent open-source project under the MIT or Apache-2.0 licence. It follows Rufus's window layout and option wording so Rufus users feel at home, but it is a separate program written from scratch and is not affiliated with Rufus or its author."},
+        {"q": "Does Ingot work on Windows?", "a": "No. There is no Windows build, and on Windows Rufus already does this job well. Ingot exists for the two systems Rufus does not cover: macOS on Apple silicon and Intel, and x86_64 Linux. The sticks it makes are for PCs."},
+        {"q": "Does Ingot collect data?", "a": "No. It has no telemetry, no ads and no update checks. The only time it goes online is when you press Download to fetch a Windows or Linux ISO, and then it talks to Microsoft's or the distribution's own servers."},
+        {"q": "Has Ingot been tested on real USB sticks?", "a": "Not yet. So far every write went to RAM disks, disk images and emulated USB and SD devices in virtual machines, and the boot tests ran in QEMU. Real sticks come next; until then, please report any stick that is not listed or fails."}
+      ]
+    },
+    {
+      "slug": "rufus-for-mac",
+      "src": "rufus-for-mac.html",
+      "link": "Rufus for Mac",
+      "crumb": "Rufus for Mac",
+      "title": "Rufus for Mac: make boot USBs on macOS with Ingot",
+      "description": "There is no Rufus for macOS. Ingot has Rufus's window and options on the Mac: Windows 11 and Linux boot USBs, 3.8 MB, for Apple silicon and Intel.",
+      "og_title": "Rufus for Mac",
+      "og_description": "There is no Rufus for macOS. Ingot has its window and options: Windows 11 and Linux boot USBs, Apple silicon and Intel.",
+      "siblings": ["wherry", "daub"],
+      "faq": [
+        {"q": "Is there Rufus for Mac?", "a": "No. Rufus is made for Windows only, and its developer has not released a Mac version. Ingot is a free Mac app with Rufus's window and options: it makes Windows 10 and 11 installer sticks and Linux boot sticks on Apple silicon and Intel Macs."},
+        {"q": "Can Rufus make a bootable macOS USB?", "a": "No, and Ingot cannot either: both make sticks for PCs, not macOS installers. To make a macOS installer, download macOS from the App Store and use Apple's <code>createinstallmedia</code> command in Terminal, as Apple's support pages describe."},
+        {"q": "How do I burn an ISO to a USB on a Mac?", "a": "Open Ingot, press SELECT and choose the ISO (or drop it on the window), choose the stick under Device and press START. macOS asks for your password once for that disk. Ingot writes the image, reads it back to check it and ejects the stick."},
+        {"q": "Is there Ventoy for Mac?", "a": "Ventoy's installer runs on Windows and Linux, not macOS. Ingot runs natively on the Mac but writes one image per stick; it does not make multi-boot sticks the way Ventoy does."},
+        {"q": "Does Ingot run on M1, M2 and later Macs?", "a": "Yes. There is a native build for Apple silicon Macs, M1 and later, and a separate one for Intel Macs. The measurements were taken on an M4 Max with macOS 27.2.1, where the window appears in 161 ms and the idle app uses 121 MiB."}
+      ]
+    },
+    {
+      "slug": "rufus-for-linux",
+      "src": "rufus-for-linux.html",
+      "link": "Rufus for Linux",
+      "crumb": "Rufus for Linux",
+      "title": "Rufus for Linux: Ingot, a native bootable USB maker",
+      "description": "There is no Rufus for Linux. Ingot has Rufus's window and options as a 6.6 MB AppImage: Windows 10 and 11 installer USBs, Linux live USBs with persistence.",
+      "og_title": "Rufus for Linux",
+      "og_description": "Rufus's window and options as a native 6.6 MB AppImage: Windows installer USBs and Linux live USBs with persistence.",
+      "siblings": ["slipway", "wherry"],
+      "faq": [
+        {"q": "Is there a Rufus version for Linux?", "a": "Not an official one: Rufus is a Windows program. Ingot is a native Linux app with Rufus's window and options. It runs from a 6.6 MB AppImage on x86_64 distributions with glibc 2.35 or newer and makes Windows and Linux boot sticks."},
+        {"q": "Can I make a bootable Windows USB on Linux?", "a": "Yes. Ingot reads the Windows 10 or 11 ISO, builds a FAT32 stick for UEFI or BIOS PCs, splits <code>install.wim</code> if it is over 4 GB, and checks every byte. Its Download button can also fetch the Windows 11 ISO from Microsoft."},
+        {"q": "Which is the best bootable USB creator for Linux?", "a": "It depends on the job. For a Linux ISO, any tool that writes the image byte for byte works, including <code>dd</code>. For Windows installers and persistence with a Rufus-style window, Ingot does both in one 6.6 MB AppImage."},
+        {"q": "Does Ingot need root on Linux?", "a": "No. You run it as your normal user. When it writes, udisks2 asks polkit, and your desktop asks for your password for that one disk. Without udisks2 or polkit, start it with <code>sudo -E</code>."}
+      ]
+    },
+    {
+      "slug": "windows-11-usb-on-mac",
+      "src": "windows-11-usb-on-mac.html",
+      "link": "Create a Windows 11 bootable USB on a Mac",
+      "crumb": "Windows 11 USB on a Mac",
+      "title": "Create a Windows 11 bootable USB on a Mac: Ingot",
+      "description": "Make a Windows 11 or 10 installer USB on macOS in one window: Ingot splits the 8.2 GB install.wim for FAT32, adds setup options and checks every byte.",
+      "og_title": "Create a Windows 11 bootable USB on a Mac",
+      "og_description": "One window: the 8.2 GB install.wim is split for FAT32, Rufus's setup options added, every byte checked.",
+      "siblings": [],
+      "faq": [
+        {"q": "Can I create a Windows 11 bootable USB on a Mac?", "a": "Yes. Ingot does it in one window on Apple silicon and Intel Macs: it reads the ISO, builds a FAT32 stick for UEFI or BIOS PCs, splits the large install.wim file and checks every byte. It can also download the Windows 11 ISO from Microsoft for you."},
+        {"q": "Why does install.wim fail to copy to my USB stick?", "a": "Windows 11's <code>install.wim</code> is larger than 4 GB, and FAT32, the file system UEFI PCs boot from, cannot hold a file that big. Ingot splits it into <code>install.swm</code> parts under 4 GB that Windows Setup reads natively, and verifies the parts first."},
+        {"q": "Can I use the stick to install Windows on my Mac?", "a": "Not on an Apple silicon Mac: they cannot start Windows from a USB stick. The stick is meant for a PC. Ingot has not been tested for installing Windows on Intel Macs, which have Apple's own Boot Camp Assistant."},
+        {"q": "Does it work for Windows 10 too?", "a": "Yes. Ingot detects Windows 10 and 11 ISOs the same way and its Download button offers both. The boot tests published so far used Windows 11 26H2 and Windows 11 LTSC."}
+      ]
+    },
+    {
+      "slug": "windows-11-usb-on-linux",
+      "src": "windows-11-usb-on-linux.html",
+      "link": "Make a Windows 11 bootable USB on Linux",
+      "crumb": "Windows 11 USB on Linux",
+      "title": "Make a Windows 11 bootable USB on Linux: Ingot",
+      "description": "Make a Windows 11 or 10 installer USB on Linux in one window: GPT or MBR, install.wim split for FAT32, Rufus's setup options, every byte checked. 6.6 MB.",
+      "og_title": "Make a Windows 11 bootable USB on Linux",
+      "og_description": "GPT or MBR, install.wim split for FAT32, setup options, every byte checked. In a window or from the command line.",
+      "siblings": [],
+      "faq": [
+        {"q": "Can I make a bootable Windows USB on Linux?", "a": "Yes. A plain <code>dd</code> copy of a Windows ISO does not boot on UEFI PCs, so you need a tool that builds a proper FAT32 stick. Ingot does that in a window or from the command line, splits install.wim when needed and verifies every byte."},
+        {"q": "Is Ingot a WoeUSB alternative?", "a": "Both make Windows installer sticks from Linux. Ingot also runs on macOS, uses Rufus's window, can write Rufus's setup options such as removing the TPM check, and splits large install.wim files. The two have not been compared for speed."},
+        {"q": "Can Ingot remove the Windows 11 TPM requirement?", "a": "Yes, with the option \"Remove the TPM 2.0, Secure Boot and 4 GB RAM checks\". In QEMU without TPM or Secure Boot and with 2 GB of RAM, Setup with this option went past the requirements check; without it, Setup stopped there."}
+      ]
+    },
+    {
+      "slug": "windows-11-setup-options",
+      "src": "windows-11-setup-options.html",
+      "link": "Windows 11 without a Microsoft account",
+      "crumb": "Windows 11 setup options",
+      "title": "Windows 11 without a Microsoft account: a USB with Ingot",
+      "description": "Ingot writes Rufus's Windows setup options to the installer USB: no online account, a local account, no TPM check. What each does, and what is proven.",
+      "og_title": "Windows 11 without a Microsoft account",
+      "og_description": "Rufus's six setup options written to the installer USB, what each one does, and what has been proven so far.",
+      "siblings": [],
+      "faq": [
+        {"q": "How do I install Windows 11 without a Microsoft account?", "a": "One way is an answer file on the installer stick. With Ingot, tick \"Remove the online Microsoft account requirement\" and \"Create a local account\" before writing the stick; Setup reads them from autounattend.xml. In Ingot this step is checked by schema tests, and a full install test is still to come."},
+        {"q": "Is the local account password stored on the USB?", "a": "No. Ingot creates the local account with an empty password and marks it to change at the next sign-in, so Windows asks you to set a password then. No secret is written to the stick."},
+        {"q": "Can I skip the TPM 2.0 check on an old PC?", "a": "Ingot's option \"Remove the TPM 2.0, Secure Boot and 4 GB RAM checks\" writes the LabConfig bypass values (BypassTPMCheck, BypassSecureBootCheck, BypassRAMCheck) into the answer file. In a virtual machine without TPM, Secure Boot and with 2 GB of RAM, Setup with the option went past the requirements check."},
+        {"q": "What happens if I tick no option?", "a": "Then Ingot writes no answer file, and Windows Setup runs exactly as Microsoft ships it, with all its usual questions and checks, including the TPM check and the Microsoft account screen. All six options are off by default, so nothing changes unless you tick it."}
+      ]
+    },
+    {
+      "slug": "ubuntu-persistent-usb",
+      "src": "ubuntu-persistent-usb.html",
+      "link": "Make an Ubuntu live USB with persistence",
+      "crumb": "Ubuntu persistent USB",
+      "title": "Ubuntu persistent USB on Mac or Linux: Ingot",
+      "description": "Make an Ubuntu, Mint or Debian live USB that keeps your files across reboots, on a Mac or Linux PC: one slider in Ingot. Ubuntu with 4 GB took 6.0 s.",
+      "og_title": "Ubuntu live USB with persistence",
+      "og_description": "Ubuntu, Mint or Debian live USBs that keep your files across reboots, from a Mac or Linux PC.",
+      "siblings": [],
+      "faq": [
+        {"q": "How do I make a persistent Ubuntu USB?", "a": "Open Ingot, pick the Ubuntu ISO, move the persistence slider to the size you want and press START. Ingot adds a partition for your changes and the boot option that uses it, so files and settings survive a reboot."},
+        {"q": "Does persistence work with Linux Mint?", "a": "Yes. Mint uses the same casper live system as Ubuntu, and Ingot detects it the same way. Debian live ISOs work too, with Debian's own persistence setup. The published boot proof used Ubuntu 26.10."},
+        {"q": "Can I make a persistent USB on a Mac?", "a": "Yes. Ingot builds the persistent partition itself, without Linux tools, so it works the same on macOS as on Linux. The stick is for booting a PC; Apple silicon Macs cannot boot it."}
+      ]
+    },
+    {
+      "slug": "vs-etcher",
+      "src": "vs-etcher.html",
+      "link": "Ingot vs balenaEtcher",
+      "crumb": "Ingot vs balenaEtcher",
+      "title": "A balenaEtcher alternative, 3.8 MB instead of 201 MB: Ingot",
+      "description": "A 3.8 MB balenaEtcher alternative for Mac and Linux that also makes Windows 11 installer USBs, which Etcher cannot. Sizes compared, and where Etcher wins.",
+      "og_title": "Ingot vs balenaEtcher",
+      "og_description": "3.8 MB against 201.4 MB on the Mac, and Windows 11 installer USBs, which Etcher cannot make. And where Etcher wins.",
+      "siblings": [],
+      "faq": [
+        {"q": "Can balenaEtcher make a Windows 11 USB?", "a": "Not as an installer. Etcher writes images byte for byte, and a Windows ISO written that way does not boot on UEFI PCs. Making Windows images work is Etcher's most-upvoted feature request (#210, 188 reactions). Ingot builds a proper FAT32 Windows stick on Mac and Linux."},
+        {"q": "Is Rufus better than balenaEtcher?", "a": "They do different jobs. Rufus runs only on Windows and makes Windows installers and Linux sticks with many options. Etcher runs on Windows, Mac and Linux and writes images byte for byte. Ingot brings Rufus's options to Mac and Linux."},
+        {"q": "Why is balenaEtcher so large?", "a": "Etcher is built on Electron, which ships a copy of the Chromium browser with the app: its Mac DMG is 201.4 MB and the installed app 545.9 MB. Ingot is one native program: a 3.8 MB download and 7.4 MB installed, wimlib included."}
+      ]
+    }
+  ]
+}

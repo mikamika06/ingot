@@ -1,0 +1,95 @@
+<section class="hero page-hero" aria-labelledby="h-top">
+  <div class="wrap">
+    <div class="hero-copy">
+      {{crumbs}}
+      <h1 id="h-top">Make a Windows 11 bootable USB on Linux</h1>
+      <p class="lead">To make a Windows 11 installer USB on Linux, run the Ingot AppImage, pick the Windows ISO (or download it from Microsoft), pick the stick and press START. Ingot builds a FAT32 stick for UEFI or BIOS PCs, splits install.wim when it is over 4 GB, writes Rufus's setup options if you tick them, and checks every byte.</p>
+      {{downloads}}
+    </div>
+    <div class="art">
+      {{stage:forge}}
+      {{replay:One run on Linux, replayed from its log: the Windows 11 26H2 ISO written to a 16 GB drive image, 124 s in all. Preparing is sped up; writing and verifying play at their real speed.}}
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="steps" aria-labelledby="h-steps">
+  <div class="wrap cols">
+    <div class="prose reveal">
+      <h2 id="h-steps">Steps</h2>
+      <ol>
+        <li><strong>Run Ingot.</strong> <code>chmod +x ingot-linux-x86_64.AppImage &amp;&amp; ./ingot-linux-x86_64.AppImage</code>, as your normal user.</li>
+        <li><strong>Image.</strong> SELECT the ISO, or use the arrow next to it to download Windows 11 or 10 from Microsoft, with the edition and language you want.</li>
+        <li><strong>Device.</strong> Choose the stick. Only removable, hot-plug, USB or SD whole disks are listed.</li>
+        <li><strong>Partition scheme.</strong> GPT for UEFI PCs, or MBR for PCs that boot with BIOS or UEFI.</li>
+        <li><strong>START.</strong> Tick any of Rufus's setup options, confirm the drive, and type your password when polkit asks. Ingot writes, reads every byte back and ejects the stick.</li>
+      </ol>
+    </div>
+    <figure class="figure reveal">
+      <div class="frame"><img src="{{base}}img/ingot-window-windows-options.webp" width="1120" height="1494" loading="lazy" decoding="async" alt="The Customize Windows installation dialog that START opens for a Windows ISO, with Rufus's six options"></div>
+      <figcaption>For a Windows ISO, START first opens Rufus's setup options.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="install-wim" aria-labelledby="h-wim">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-wim">Why a plain dd copy does not boot</h2>
+      <p><code>dd</code> copies the ISO as it is: a UDF and ISO 9660 image without a partition table, which UEFI PCs do not start from a USB stick. They start from a FAT32 partition holding the Windows files and <code>efi/boot/bootx64.efi</code>.</p>
+      <p>The catch is size. Each file on FAT32 must be smaller than 4 GiB, and <code>install.wim</code> in a current Windows 11 ISO is 8.2 GB. Ingot copies it to a private temporary folder, splits it with wimlib into <code>.swm</code> parts under 4 GiB, which Windows Setup reads natively, verifies the split set, and only then writes the stick. For BIOS PCs the MBR layout carries Ingot's own boot code.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="command-line" aria-labelledby="h-cli">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-cli">Command line</h2>
+      <p>The AppImage is also the <code>ingot</code> command: put <code>cli</code> first. The setup options are flags; <code>--raw</code> forces a byte-for-byte write of a Windows ISO instead.</p>
+    </div>
+    <div class="install">
+      <div class="cmd">
+        <h3>Download Windows 11</h3>
+        <p>From Microsoft's own servers.</p>
+        <pre>./ingot-linux-x86_64.AppImage cli download windows11</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="cmd">
+        <h3>List the sticks</h3>
+        <p>Only drives Ingot may write are shown.</p>
+        <pre>./ingot-linux-x86_64.AppImage cli list</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="cmd">
+        <h3>Write it</h3>
+        <p>GPT for UEFI, with the TPM check removed and a local account.</p>
+        <pre>./ingot-linux-x86_64.AppImage cli flash Win11.iso /dev/sdX --scheme gpt --win-bypass-checks --win-local-account NAME</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </div>
+    <p class="cap reveal">Every option flag: <code>--win-bypass-checks</code>, <code>--win-no-online-account</code>, <code>--win-local-account NAME</code>, <code>--win-regional</code>, <code>--win-no-privacy</code>, <code>--win-no-bitlocker</code>. Layout: <code>--scheme mbr|gpt</code>, <code>--target uefi|bios+uefi</code>.</p>
+  </div>
+</section>
+
+<section class="sec" id="tested" aria-labelledby="h-tested">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-tested">What was tested</h2>
+      <p>On a shared AMD EPYC 7B13 Linux machine, the Windows 11 26H2 English x64 ISO (9.0 GB, <code>install.wim</code> 8.2 GB) went to a 16 GB FAT32 drive image in 124 s, most of it splitting and checking <code>install.wim</code>, with 170 MB peak memory; the MBR layout took 126 s. Both images booted in QEMU as USB sticks, under OVMF (UEFI) and SeaBIOS (BIOS), with no TPM and no Secure Boot, and went past the requirements check to the licence terms. No real PC or stick has been used yet.</p>
+    </div>
+    <div class="pair">
+      <figure class="reveal">
+        <div class="frame"><img src="{{base}}img/windows-11-26h2-gpt-uefi.webp" width="800" height="500" loading="lazy" decoding="async" alt="The GPT stick under UEFI firmware (OVMF) in QEMU, at Windows Setup's licence page"></div>
+        <figcaption>GPT stick, UEFI firmware (OVMF), in QEMU</figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="frame"><img src="{{base}}img/windows-11-26h2-mbr-bios.webp" width="800" height="500" loading="lazy" decoding="async" alt="The MBR stick under BIOS firmware (SeaBIOS) in QEMU, at Windows Setup's licence page"></div>
+        <figcaption>MBR stick, BIOS firmware (SeaBIOS), in QEMU</figcaption>
+      </figure>
+    </div>
+    <p class="cap reveal">More: <a href="{{base}}rufus-for-linux/">Rufus for Linux</a>, <a href="{{base}}windows-11-setup-options/">Windows 11 setup options</a>, <a href="{{base}}#not-yet">what is not done yet</a>.</p>
+  </div>
+</section>
+
+{{faq}}

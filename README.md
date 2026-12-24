@@ -2,6 +2,8 @@
 
 **Rufus for Mac and Linux:** the same window and options, Windows 11 and Linux boot USBs, from a 3.8 MB download (balenaEtcher's is 201 MB). Rufus itself runs only on Windows; Ingot is a separate native app that makes Windows 10 and 11 installer USBs and Linux live USBs on a Mac or a Linux PC.
 
+Website: [mikamika06.github.io/ingot](https://mikamika06.github.io/ingot/), with guides for [Rufus for Mac](https://mikamika06.github.io/ingot/rufus-for-mac/), [Rufus for Linux](https://mikamika06.github.io/ingot/rufus-for-linux/) and [a Windows 11 USB on a Mac](https://mikamika06.github.io/ingot/windows-11-usb-on-mac/).
+
 <p align="center"><img src="docs/ingot-hero.gif" width="560" alt="Ingot with a Windows 11 ISO: the Rufus layout, the Windows options, the erase confirmation, progress, done, and the stick booting to Windows 11 Setup"></p>
 
 ## Install

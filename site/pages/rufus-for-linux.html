@@ -1,0 +1,93 @@
+<section class="hero page-hero" aria-labelledby="h-top">
+  <div class="wrap">
+    <div class="hero-copy">
+      {{crumbs}}
+      <h1 id="h-top">Rufus for Linux</h1>
+      <p class="lead">Rufus does not run on Linux. Ingot is a native Linux app with Rufus's window and options, in a 6.6 MB AppImage. It makes Windows 10 and 11 installer sticks, Ubuntu, Mint and Debian live sticks with persistence, and plain image writes with a full read-back check. It asks for your password only when it writes.</p>
+      {{downloads}}
+    </div>
+    <div class="art">{{stage:idle}}</div>
+  </div>
+</section>
+
+<section class="sec" id="appimage" aria-labelledby="h-run">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-run">Run the AppImage</h2>
+      <p>One file for x86_64 distributions with glibc 2.35 or newer. You run it as your normal user: when Ingot writes, udisks2 asks polkit and your desktop asks for your password for that one disk. Without udisks2 or polkit, start it with <code>sudo -E</code>.</p>
+    </div>
+    <div class="install">
+      <div class="cmd">
+        <h3>AppImage</h3>
+        <p><a href="{{rel}}ingot-linux-x86_64.AppImage">ingot-linux-x86_64.AppImage</a>, 6.6 MB with the app, the command line and wimlib.</p>
+        <pre>chmod +x ingot-linux-x86_64.AppImage &amp;&amp; ./ingot-linux-x86_64.AppImage</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="cmd">
+        <h3>tar.gz</h3>
+        <p><a href="{{rel}}ingot-linux-x86_64.tar.gz">ingot-linux-x86_64.tar.gz</a> holds the same files, if you would rather unpack them yourself.</p>
+        <pre>tar -xzf ingot-linux-x86_64.tar.gz</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tour" id="make" aria-labelledby="h-make">
+  <div class="wrap">
+    <div class="tour-shot">
+      <div class="shot">
+        <img src="{{base}}img/ingot-window-windows-11.webp" data-k="main" width="1120" height="1494" loading="lazy" decoding="async" alt="Ingot's window with a Windows 11 26H2 ISO selected: Device, Boot selection, Image option, Partition scheme, Target system and START">
+        <span class="ring" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="sec-head">
+        <h2 id="h-make">Make a bootable USB on Linux</h2>
+        <p>The window is the same on Linux and on the Mac, and it follows Rufus field for field.</p>
+      </div>
+      <article class="step" data-ring="3.6,18.9,88.9,5.2">
+        <h3>1. Pick the image</h3>
+        <p>SELECT opens your desktop's file chooser, or drop the ISO on the window. Compressed images (<code>.gz</code>, <code>.xz</code>, <code>.zst</code>, <code>.bz2</code>, <code>.zip</code>) are decompressed on the fly.</p>
+      </article>
+      <article class="step" data-ring="3.6,10.0,92.9,5.1">
+        <h3>2. Pick the stick</h3>
+        <p>Only removable, hot-plug, USB or SD whole disks are listed.</p>
+      </article>
+      <article class="step" data-ring="3.6,80.4,92.9,12.6">
+        <h3>3. Press START</h3>
+        <p>Ingot asks once more and names the drive, then writes, reads every byte back and ejects the stick.</p>
+        <p>The same steps from a terminal:</p>
+        <p><code>./ingot-linux-x86_64.AppImage cli list</code><br><code>./ingot-linux-x86_64.AppImage cli flash &lt;image&gt; &lt;disk&gt;</code></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-win">
+  <div class="wrap cols">
+    <div class="prose reveal">
+      <h2 id="h-win">Windows sticks from Linux</h2>
+      <p>A plain <code>dd</code> copy of a Windows ISO does not boot on UEFI PCs. Ingot builds a FAT32 stick for UEFI or BIOS PCs, splits the large <code>install.wim</code> and can add Rufus's setup options.</p>
+      <p><a href="{{base}}windows-11-usb-on-linux/">Make a Windows 11 bootable USB on Linux</a></p>
+    </div>
+    <div class="prose reveal">
+      <h2 id="h-persist">Persistence</h2>
+      <p>Ubuntu, Mint and Debian live sticks can keep the files and settings you change across reboots. Ubuntu 26.10 with 4 GB of persistence took 6.0 s to write and verify.</p>
+      <p><a href="{{base}}ubuntu-persistent-usb/">Make an Ubuntu live USB with persistence</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-disks">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-disks">Which disks it will touch</h2>
+      <p>Only whole disks that are removable, hot-plug, USB or SD. eMMC, virtual, optical, floppy, RAM, network, device-mapper and RAID devices are refused by their class.</p>
+      <p>Ingot finds the system by tracing <code>/</code>, <code>/boot</code>, <code>/home</code>, your home folder, swap and the running program through overlay layers, loop files, ZFS pools, btrfs members and device holders. A disk reached through any of them is protected as a whole, and anything it cannot trace is refused.</p>
+      <p>The drive is opened with <code>O_EXCL</code>, which fails if anything on it is mounted and blocks remounts while Ingot writes. In an Ubuntu 24.04 VM with emulated USB, SD, SATA, NVMe, virtio, optical, floppy and loop devices, every internal, system and special device was refused. See also <a href="{{base}}#not-yet">what is not done yet</a> and <a href="{{base}}vs-etcher/">Ingot vs balenaEtcher</a>.</p>
+    </div>
+  </div>
+</section>
+
+{{faq}}

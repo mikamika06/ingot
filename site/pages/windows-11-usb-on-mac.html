@@ -1,0 +1,95 @@
+<section class="hero page-hero" aria-labelledby="h-top">
+  <div class="wrap">
+    <div class="hero-copy">
+      {{crumbs}}
+      <h1 id="h-top">Create a Windows 11 bootable USB on a Mac</h1>
+      <p class="lead">To make a Windows 11 USB installer on a Mac, open Ingot, pick the Windows ISO (or download it from Microsoft with the arrow), pick the stick and press START. Ingot builds a FAT32 stick for UEFI or BIOS PCs, splits install.wim when it is over 4 GB, and verifies every byte. No Terminal, Boot Camp or wimlib commands needed.</p>
+      {{downloads}}
+    </div>
+    <div class="art">
+      {{stage:forge}}
+      {{replay:One run, replayed from its log: the Windows 11 26H2 ISO written to a 16 GB drive image on a Linux machine with the same engine, 124 s in all. Preparing is sped up; writing and verifying play at their real speed.}}
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="steps" aria-labelledby="h-steps">
+  <div class="wrap cols">
+    <div class="prose reveal">
+      <h2 id="h-steps">Steps</h2>
+      <ol>
+        <li><strong>Image.</strong> Press SELECT and choose the ISO, or use the arrow next to it: Download offers Windows 11 or 10, the edition and the language, straight from Microsoft.</li>
+        <li><strong>Device.</strong> Choose the stick. Only removable and external drives are listed.</li>
+        <li><strong>Partition scheme.</strong> GPT for UEFI PCs (the default), or MBR for PCs that boot with BIOS or UEFI.</li>
+        <li><strong>Options.</strong> START opens Rufus's Customize Windows installation dialog. Tick what you want, or nothing for a standard setup.</li>
+        <li><strong>START.</strong> macOS asks for your admin password for that one disk. Ingot prepares the files, writes, reads every byte back and ejects the stick.</li>
+      </ol>
+    </div>
+    <figure class="figure reveal">
+      <div class="frame"><img src="{{base}}img/ingot-window-windows-11.webp" width="1120" height="1494" loading="lazy" decoding="async" alt="Ingot with a Windows 11 26H2 ISO: Standard Windows installation, GPT, UEFI (non CSM), FAT32, 16 kilobytes clusters"></div>
+      <figcaption>Windows 11 26H2 selected: Ingot picked GPT, UEFI (non CSM) and FAT32, as Rufus would.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="install-wim" aria-labelledby="h-wim">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-wim">Why a plain copy does not boot</h2>
+      <p>A Windows ISO written byte for byte does not boot from USB on UEFI PCs: it is a UDF and ISO 9660 image with no partition table. What UEFI firmware boots is a FAT32 drive with the ISO's files on it, starting from <code>efi/boot/bootx64.efi</code>.</p>
+      <p>FAT32 cannot hold a file of 4 GiB or more, and the current Windows 11 <code>install.wim</code> is 8.2 GB. So Ingot copies it out, splits it into <code>install.swm</code> parts under 4 GiB that Windows Setup reads natively, and checks every part with wimlib before anything is written to the stick. For BIOS PCs it writes an MBR with its own boot code that finds <code>bootmgr</code> on the FAT32 partition.</p>
+      <p>How it works in detail: <a href="{{repo}}/blob/main/DESIGN.md#6-windows-installer-mode">DESIGN.md, Windows installer mode</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="options" aria-labelledby="h-opts">
+  <div class="wrap cols">
+    <figure class="figure reveal">
+      <div class="frame"><img src="{{base}}img/ingot-window-windows-options.webp" width="1120" height="1494" loading="lazy" decoding="async" alt="The Customize Windows installation dialog with Rufus's six options"></div>
+    </figure>
+    <div class="prose reveal">
+      <h2 id="h-opts">Setup options</h2>
+      <p>The six options keep Rufus's wording and are all off by default. Ticked ones go into an <code>autounattend.xml</code> on the stick:</p>
+      <ul>
+        <li>remove the TPM 2.0, Secure Boot and 4 GB RAM checks;</li>
+        <li>remove the online Microsoft account requirement;</li>
+        <li>create a local account with a name you choose, with no password stored on the stick;</li>
+        <li>use this computer's keyboard, region and time zone;</li>
+        <li>turn off data collection and skip the privacy questions;</li>
+        <li>turn off automatic BitLocker device encryption.</li>
+      </ul>
+      <p><a href="{{base}}windows-11-setup-options/">What each option writes, and what is proven</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="tested" aria-labelledby="h-tested">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-tested">What was tested</h2>
+      <p>The Windows 11 26H2 English x64 ISO (9.0 GB) was written to a 16 GB drive image twice, with the setup options: GPT for UEFI in 124 s and MBR for BIOS or UEFI in 126 s, every byte verified. Both images booted in QEMU as USB sticks, on a virtual PC with no TPM and no Secure Boot, and went past the requirements check to the licence terms. That was a virtual machine; no real PC has been used yet.</p>
+    </div>
+    <div class="pair">
+      <figure class="reveal">
+        <div class="frame"><img src="{{base}}img/windows-11-26h2-gpt-uefi.webp" width="800" height="500" loading="lazy" decoding="async" alt="The GPT stick under UEFI firmware (OVMF) in QEMU, at Windows Setup's licence page"></div>
+        <figcaption>GPT stick, UEFI firmware (OVMF), in QEMU</figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="frame"><img src="{{base}}img/windows-11-26h2-mbr-bios.webp" width="800" height="500" loading="lazy" decoding="async" alt="The MBR stick under BIOS firmware (SeaBIOS) in QEMU, at Windows Setup's licence page"></div>
+        <figcaption>MBR stick, BIOS firmware (SeaBIOS), in QEMU</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="which-computer" aria-labelledby="h-pc">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-pc">Which computer the stick is for</h2>
+      <p>A PC. Apple silicon Macs cannot start Windows from a USB stick, so the stick you make on your Mac is for a PC: a new one, an old one without TPM 2.0, or one you are reinstalling. Ingot does not make macOS installers either. See also <a href="{{base}}rufus-for-mac/">Rufus for Mac</a> and <a href="{{base}}#not-yet">what is not done yet</a>.</p>
+    </div>
+  </div>
+</section>
+
+{{faq}}

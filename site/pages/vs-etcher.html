@@ -1,0 +1,76 @@
+<section class="hero page-hero" aria-labelledby="h-top">
+  <div class="wrap">
+    <div class="hero-copy">
+      {{crumbs}}
+      <h1 id="h-top">Ingot vs balenaEtcher</h1>
+      <p class="lead">Ingot is a native alternative to balenaEtcher for macOS and Linux. Its Mac download is 3.8 MB against Etcher 2.1.12's 201.4 MB, and the installed app 7.4 MB against 545.9 MB. Unlike Etcher, it can turn a Windows 10 or 11 ISO into a bootable installer stick, and it adds persistence to Ubuntu and Debian live sticks.</p>
+      {{downloads}}
+    </div>
+    <div class="art">{{stage:idle}}</div>
+  </div>
+</section>
+
+<section class="sec" id="sizes" aria-labelledby="h-sizes">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-sizes">Sizes</h2>
+      <p>Against balenaEtcher 2.1.12, drawn to the same scale. Etcher's sizes are the <code>size</code> fields of its release downloads from the GitHub API, and the installed app was measured with <code>du</code>. Ingot's sizes include the command line and wimlib. No speed comparison was run.</p>
+    </div>
+    <div class="sizes">
+      <div class="size-row">
+        <h3>Mac download</h3>
+        <div class="sbar ingot" style="--v:3.8"><i></i><span>Ingot, 3.8 MB zip</span></div>
+        <div class="sbar etcher" style="--v:201.4"><i></i><span>balenaEtcher, 201.4 MB DMG</span></div>
+      </div>
+      <div class="size-row">
+        <h3>Mac app, installed</h3>
+        <div class="sbar ingot" style="--v:7.4"><i></i><span>Ingot, 7.4 MB</span></div>
+        <div class="sbar etcher" style="--v:545.9"><i></i><span>balenaEtcher, 545.9 MB</span></div>
+      </div>
+      <div class="size-row">
+        <h3>Linux download</h3>
+        <div class="sbar ingot" style="--v:6.6"><i></i><span>Ingot, 6.6 MB AppImage</span></div>
+        <div class="sbar etcher" style="--v:200.1"><i></i><span>balenaEtcher, 200.1 MB zip</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="asked" aria-labelledby="h-asked">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-asked">What Etcher users ask for</h2>
+      <p>From balenaEtcher's own issue tracker, read on 22 December 2026, with the reactions each issue had that day.</p>
+    </div>
+    <div class="reveal">
+      <table class="table">
+        <thead><tr><th scope="col">Etcher issue</th><th scope="col">Ingot</th></tr></thead>
+        <tbody>
+          <tr><td>#210, Windows images (188 reactions)</td><td>Windows 10 and 11 ISOs become FAT32 installer sticks for UEFI or BIOS PCs, with Rufus's setup options.</td></tr>
+          <tr><td>#3321, "Etcher should not fake a system password prompt" (69 reactions)</td><td>The Mac's own password dialog through Apple's <code>authopen</code>; on Linux, your desktop's polkit dialog.</td></tr>
+          <tr><td>#413, persistence (24 reactions)</td><td>A slider for Ubuntu, Mint and Debian live ISOs.</td></tr>
+          <tr><td>#2856, "Add zstd support" (22 reactions, open since 2019)</td><td><code>.zst</code> images are decompressed on the fly, like <code>.gz</code>, <code>.xz</code>, <code>.bz2</code> and <code>.zip</code>.</td></tr>
+          <tr><td>#266, back up a drive (170 reactions)</td><td>Not done.</td></tr>
+          <tr><td>#414, multi-boot (45 reactions)</td><td>Not done.</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">The full list, with links, is in <a href="{{repo}}/blob/main/DESIGN.md#1-what-people-complain-about-in-balenaetcher">DESIGN.md</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="etcher-wins" aria-labelledby="h-wins">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-wins">What Etcher does better</h2>
+      <ul>
+        <li>It runs on Windows as well as macOS and Linux. Ingot has no Windows build; on Windows, use Rufus.</li>
+        <li>It has years of use on real hardware. Ingot has not been tested on real sticks or PCs yet: every write so far went to RAM disks, disk images and emulated USB and SD devices.</li>
+        <li>Its window is simpler if all you ever do is write one image as it is. Ingot shows Rufus's full set of fields.</li>
+      </ul>
+      <p>See also <a href="{{base}}rufus-for-mac/">Rufus for Mac</a>, <a href="{{base}}rufus-for-linux/">Rufus for Linux</a> and <a href="{{base}}windows-11-usb-on-mac/">a Windows 11 USB on a Mac</a>.</p>
+    </div>
+  </div>
+</section>
+
+{{faq}}

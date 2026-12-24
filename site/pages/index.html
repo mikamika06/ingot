@@ -1,0 +1,232 @@
+<section class="hero" aria-labelledby="h-top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <h1 id="h-top">Rufus for Mac and Linux</h1>
+      <p class="lead">{{lead}}</p>
+      {{downloads}}
+    </div>
+    <div class="art">
+      {{stage:forge}}
+      {{replay:One run, replayed from its log: the Windows 11 26H2 ISO written to a 16 GB drive image on a Linux machine, 124 s in all. Preparing is sped up; writing and verifying play at their real speed.}}
+    </div>
+  </div>
+</section>
+
+<section class="sec tour" id="what-it-does" aria-labelledby="h-what">
+  <div class="wrap">
+    <div class="tour-shot">
+      <div class="shot">
+        <img src="{{base}}img/ingot-window-windows-11.webp" data-k="main" width="1120" height="1494" loading="lazy" decoding="async" alt="Ingot's window in dark mode with a Windows 11 26H2 ISO: Device, Boot selection, Image option, Partition scheme, Target system, Volume label, File system, Cluster size, Check device for bad blocks, Status and START">
+        <img src="{{base}}img/ingot-window-persistence.webp" data-k="persist" width="1120" height="1532" loading="lazy" decoding="async" alt="Ingot with an Ubuntu 26.10 ISO on a 32 GB stick and the persistent partition slider at 8 GB">
+        <img src="{{base}}img/ingot-window-windows-options.webp" data-k="options" width="1120" height="1494" loading="lazy" decoding="async" alt="The Customize Windows installation dialog: remove the 4 GB RAM, Secure Boot and TPM 2.0 requirement, remove the online Microsoft account requirement, create a local account, regional options, disable data collection and disable BitLocker">
+        <span class="ring" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="sec-head">
+        <h2 id="h-what">What it does</h2>
+        <p>The window is Rufus's, from Device down to START. Ingot writes the image, reads every byte back to check it, and ejects the drive. Scroll through it field by field.</p>
+      </div>
+      <article class="step" data-shot="main" data-ring="3.6,10.0,92.9,5.1">
+        <h3>Device</h3>
+        <p>Only removable and external drives are listed. Internal disks, the disk the system runs from, APFS containers and anything Ingot is unsure about are refused, in the app and in the CLI, before anything is opened for writing.</p>
+      </article>
+      <article class="step" data-shot="main" data-ring="3.6,18.9,88.9,5.2">
+        <h3>Boot selection</h3>
+        <p>Press SELECT or drop an image on the window. Disk images (<code>.iso</code>, <code>.img</code>, <code>.raw</code>, also compressed as <code>.gz</code>, <code>.xz</code>, <code>.zst</code>, <code>.bz2</code> or <code>.zip</code>) are written byte for byte, decompressing on the fly.</p>
+        <p>The arrow next to SELECT downloads Windows 11 and 10 from Microsoft, and Ubuntu, Kubuntu, Xubuntu, Mint, Debian and Fedora from their own servers, checking the published SHA-256 where there is one.</p>
+      </article>
+      <article class="step" data-shot="persist" data-ring="4.8,24.8,90.6,10.2">
+        <h3>Persistence</h3>
+        <p>Ubuntu, Mint and Debian live ISOs get a slider under Boot selection. Files and settings you change in the live system are kept on the stick across reboots. <a href="{{base}}ubuntu-persistent-usb/">How to make an Ubuntu persistent USB</a>.</p>
+      </article>
+      <article class="step" data-shot="main" data-ring="3.6,36.7,92.9,5.2">
+        <h3>Partition scheme and target system</h3>
+        <p>Windows 10 and 11 ISOs are detected and written as a FAT32 drive: GPT for UEFI PCs, or MBR with Ingot's own boot code for BIOS and UEFI PCs. <code>install.wim</code> files over 4 GB (every current Windows 11 ISO) are split into <code>.swm</code> parts that Windows Setup reads natively, and the split is verified before anything is written.</p>
+        <p>Step by step: <a href="{{base}}windows-11-usb-on-mac/">a Windows 11 USB on a Mac</a> and <a href="{{base}}windows-11-usb-on-linux/">on Linux</a>.</p>
+      </article>
+      <article class="step" data-shot="options" data-ring="7.2,35.8,85.6,30.8">
+        <h3>Windows setup options</h3>
+        <p>Six options with Rufus's wording, all off by default, go into an <code>autounattend.xml</code> on the drive: remove the TPM 2.0, Secure Boot and 4 GB RAM checks; remove the online Microsoft account requirement; create a local account with a name you choose, with no password stored on the drive; use this computer's keyboard, region and time zone; turn off data collection and skip the privacy questions; turn off automatic BitLocker device encryption. <a href="{{base}}windows-11-setup-options/">What each option writes</a>.</p>
+      </article>
+      <article class="step" data-shot="main" data-ring="3.6,61.3,92.9,10.9">
+        <h3>Format options</h3>
+        <p>Non bootable formats a stick back to an empty FAT32 or exFAT drive. Check device for bad blocks writes and reads back 1 to 4 patterns over the whole drive first, which also catches fake-capacity sticks.</p>
+      </article>
+      <article class="step" data-shot="main" data-ring="3.6,80.4,92.9,12.6">
+        <h3>Status and START</h3>
+        <p>START asks once more and names the drive. Then Ingot writes, reads every byte back, compares it and ejects the drive. The same engine is a command line tool: <code>ingot list</code>, <code>ingot info &lt;image&gt;</code>, <code>ingot flash &lt;image&gt; &lt;disk&gt;</code>, <code>ingot download windows11</code>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="numbers" aria-labelledby="h-numbers">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-numbers">Numbers</h2>
+      <p>Sizes against balenaEtcher 2.1.12, drawn to the same scale. The Etcher sizes are those of its release downloads; how each number was measured is in <a href="{{repo}}/blob/main/DESIGN.md#10-measurements">DESIGN.md</a>.</p>
+    </div>
+    <div class="sizes">
+      <div class="size-row">
+        <h3>Mac download</h3>
+        <div class="sbar ingot" style="--v:3.8"><i></i><span>Ingot, 3.8 MB zip</span></div>
+        <div class="sbar etcher" style="--v:201.4"><i></i><span>balenaEtcher, 201.4 MB DMG</span></div>
+      </div>
+      <div class="size-row">
+        <h3>Mac app, installed</h3>
+        <div class="sbar ingot" style="--v:7.4"><i></i><span>Ingot, 7.4 MB with the app, CLI and wimlib</span></div>
+        <div class="sbar etcher" style="--v:545.9"><i></i><span>balenaEtcher, 545.9 MB</span></div>
+      </div>
+      <div class="size-row">
+        <h3>Linux download</h3>
+        <div class="sbar ingot" style="--v:6.6"><i></i><span>Ingot, 6.6 MB AppImage with the app, CLI and wimlib</span></div>
+        <div class="sbar etcher" style="--v:200.1"><i></i><span>balenaEtcher, 200.1 MB zip</span></div>
+      </div>
+      <div class="size-row">
+        <h3>Windows 11 USB</h3>
+        <p>Ingot makes one, with Rufus's options. balenaEtcher has no Windows installer mode.</p>
+      </div>
+    </div>
+    <div class="measured">
+      <div class="reveal">
+        <h3>Measured on an Apple M4 Max with macOS 27.2.1</h3>
+        <ul>
+          <li><b>161 ms to the first frame on screen</b>Median over 15 launches.</li>
+          <li><b>121 MiB for the idle app window</b>24 MB peak for the CLI writing a 1 GiB image.</li>
+          <li><b>1 GiB raw image to a RAM disk</b>Written in 0.13 to 0.26 s and read back in 0.06 to 0.10 s (3 runs). <code>cp</code> of the same image to the same raw device took 0.26 to 0.27 s. A real USB stick is far slower than either; Ingot adds no overhead of its own.</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3>Measured on a shared AMD EPYC 7B13 Linux machine</h3>
+        <ul>
+          <li><b>Windows 11 26H2 ISO (9.0 GB) to a 16 GB FAT32 drive image in 124 s</b>Most of it splitting and checking the 8.2 GB <code>install.wim</code>; 170 MB peak memory. This is the run replayed at the top of the page.</li>
+          <li><b>Ubuntu 26.10 (6.6 GB) with 4 GB of persistence in 6.0 s</b>To write and verify; 23 MB peak memory.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="proof" aria-labelledby="h-proof">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-proof">Proof</h2>
+      <p>Every boot test ran in QEMU, with the written drive attached as a USB stick. No physical stick or PC has been used yet; see <a href="#not-yet">Not yet</a>.</p>
+    </div>
+    <figure class="figure wide">
+      <div class="wipe">
+        <img src="{{base}}img/windows-11-ltsc-without-options.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Without options, Windows 11 Setup stops at This PC doesn't currently meet Windows 11 system requirements">
+        <img class="after" src="{{base}}img/windows-11-ltsc-with-options.webp" width="1280" height="800" loading="lazy" decoding="async" alt="With the checks removed, Windows 11 Setup goes on to the licence terms">
+        <span class="handle" aria-hidden="true"></span>
+        <span class="tag l" aria-hidden="true">Without options</span>
+        <span class="tag r" aria-hidden="true">With the checks removed</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare Windows Setup without and with Ingot's options">
+      </div>
+      <figcaption>Windows 11 Enterprise LTSC evaluation ISO (5.1 GB, <code>install.wim</code> 4.3 GB), written to a 16 GB drive image and booted in QEMU as a USB stick, with UEFI firmware, no TPM, no Secure Boot and 2 GB of RAM. Setup read the editions from the split <code>install.swm</code> and <code>install2.swm</code>. Without options it stopped at the requirements check; with the options it skipped the language pages and went past the check. Drag to compare.</figcaption>
+    </figure>
+    <div class="prose reveal" style="margin-top:56px">
+      <h3>Windows 11 26H2</h3>
+      <p>The English x64 ISO (9.0 GB, <code>install.wim</code> 8.2 GB) was written with the TPM, online-account, local-account, privacy and BitLocker options to a 16 GB drive image twice: GPT for UEFI (124 s) and MBR for BIOS or UEFI (126 s), every byte verified. Each image was booted in QEMU as a USB stick on a CPU and VM with no TPM and no Secure Boot, under UEFI and under a legacy BIOS. Both reached Windows 11 Setup, listed the editions from the split <code>install.swm</code> set, and went past the requirements check to the licence terms.</p>
+    </div>
+    <div class="pair">
+      <figure class="reveal">
+        <div class="frame"><img src="{{base}}img/windows-11-26h2-gpt-uefi.webp" width="800" height="500" loading="lazy" decoding="async" alt="The GPT stick under UEFI firmware (OVMF) in QEMU, at Windows Setup's licence page"></div>
+        <figcaption>GPT stick, UEFI firmware (OVMF), in QEMU as a USB stick</figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="frame"><img src="{{base}}img/windows-11-26h2-mbr-bios.webp" width="800" height="500" loading="lazy" decoding="async" alt="The MBR stick under BIOS firmware (SeaBIOS) in QEMU, at Windows Setup's licence page"></div>
+        <figcaption>MBR stick, BIOS firmware (SeaBIOS), in QEMU as a USB stick</figcaption>
+      </figure>
+    </div>
+    <div class="prose reveal" style="margin-top:56px">
+      <h3>Linux and persistence</h3>
+      <p>Ubuntu 26.10 desktop with 4 GB of persistence was written in 6.0 s. In QEMU as a USB stick it booted under UEFI, a file written in the live session was still there after a reboot under BIOS, and <code>e2fsck</code> found the new partition clean. The Debian 13.8 arm64 netinst ISO booted to the GRUB menu and the installer in QEMU (edk2 UEFI, as a USB stick).</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="safety" aria-labelledby="h-safety">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-safety">Safety</h2>
+      <p>A flasher that writes to the wrong disk destroys someone's data, so the guard is the core of Ingot, not a dialog box.</p>
+    </div>
+    <div class="guard" style="--g:0">
+      <div class="line"><i></i><span class="bead"></span></div>
+      <ol>
+        <li class="check" data-at="0"><b>Approve</b>One function decides whether a disk may be written. Unknown means no.</li>
+        <li class="check" data-at="0.2"><b>Open</b>The guard runs again right before the disk is opened and right after.</li>
+        <li><b>Write</b>The image is streamed and hashed in 4 MiB chunks.</li>
+        <li><b>Verify</b>Every byte is read back through the same descriptor and compared.</li>
+        <li class="check" data-at="0.8"><b>Eject</b>Checked once more; a drive that changed is not ejected.</li>
+      </ol>
+    </div>
+    <div class="prose reveal" style="margin-top:56px">
+      <ul>
+        <li>The guard reads <code>diskutil</code> (macOS) or <code>lsblk</code> and sysfs (Linux), traces where <code>/</code>, the home folder, swap and the running program live, and refuses unless the disk is removable or external and holds none of them.</li>
+        <li>Each re-check compares a fingerprint of the drive, so a disk swapped in the meantime is refused.</li>
+        <li>On macOS, Ingot never runs as root: writing goes through <code>authopen</code>, so macOS asks for your password in its own dialog for that one disk. On Linux, udisks2 and polkit ask for it.</li>
+      </ul>
+      <p>Details are in <a href="{{repo}}/blob/main/DESIGN.md#2-safety-model">DESIGN.md</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="not-yet" aria-labelledby="h-notyet">
+  <div class="wrap cols">
+    <div class="prose reveal">
+      <h2 id="h-notyet">Not yet</h2>
+      <ul class="quiet">
+        <li><strong>No real hardware yet.</strong> Every write so far went to RAM disks, disk images, loop devices or emulated USB and SD devices in a VM. No physical stick, SD reader or PC has been used.</li>
+        <li>The Windows setup options were proven only up to the licence page. The options that act later in setup (local account, privacy, BitLocker) are checked by schema and rule tests, not by a finished install.</li>
+        <li><code>arm64</code> Windows ISOs are detected but not boot-tested. Media Creation Tool ISOs that hold both x86 and x64 folders are not detected as Windows.</li>
+        <li>An SD card in a Mac's built-in card slot reports itself as internal and is refused on purpose.</li>
+        <li>The Mac app is not notarized; every flash asks for an admin password through macOS's own dialog.</li>
+        <li>Drive backup and multi-boot (several ISOs on one stick) are not done.</li>
+      </ul>
+    </div>
+    <div class="prose reveal">
+      <h2 id="h-rufus">What Rufus does that Ingot does not</h2>
+      <p>Rufus is the original, with years of use on real PCs and sticks. Its <a href="https://github.com/pbatard/rufus">feature list</a> also has things Ingot lacks: Windows To Go drives, DOS boot drives with FreeDOS or MS-DOS, UEFI-bootable NTFS drives, and VHD, VHDX and FFU images of an existing drive.</p>
+      <p>Ingot has no drive backup and no multi-boot. On Windows, use <a href="https://rufus.ie/">Rufus</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="install" aria-labelledby="h-install">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-install">Install</h2>
+      <p>Unzip, open Ingot, pick an ISO with SELECT (or drop it on the window), pick the stick, press START.</p>
+    </div>
+    <div class="install">
+      <div class="cmd">
+        <h3>Apple silicon Mac</h3>
+        <p><a href="{{rel}}ingot-macos-arm64.zip">ingot-macos-arm64.zip</a>. The app is signed ad hoc, not notarized: after a browser download, run this once after unzipping.</p>
+        <pre>xattr -d com.apple.quarantine Ingot.app</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="cmd">
+        <h3>Intel Mac</h3>
+        <p><a href="{{rel}}ingot-macos-x86_64.zip">ingot-macos-x86_64.zip</a>, then the same line once.</p>
+        <pre>xattr -d com.apple.quarantine Ingot.app</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="cmd">
+        <h3>Linux x86_64</h3>
+        <p><a href="{{rel}}ingot-linux-x86_64.AppImage">ingot-linux-x86_64.AppImage</a>, or the <a href="{{rel}}ingot-linux-x86_64.tar.gz">tar.gz</a> with the same files. Linux asks for your password when Ingot writes (through udisks2 and polkit; without them, use <code>sudo -E</code>).</p>
+        <pre>chmod +x ingot-linux-x86_64.AppImage &amp;&amp; ./ingot-linux-x86_64.AppImage</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="cmd">
+        <h3>From source</h3>
+        <p>Rust 1.100. Windows mode also needs wimlib: <code>brew install wimlib</code> or your distribution's libwim.</p>
+        <pre>cargo build --release -p ingot-app</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{faq}}

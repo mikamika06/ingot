@@ -1,0 +1,82 @@
+<section class="hero page-hero" aria-labelledby="h-top">
+  <div class="wrap">
+    <div class="hero-copy">
+      {{crumbs}}
+      <h1 id="h-top">Make an Ubuntu live USB with persistence</h1>
+      <p class="lead">A persistent live USB keeps the files and settings you change in the live system across reboots. In Ingot, pick an Ubuntu, Linux Mint or Debian live ISO and move the persistence slider under Boot selection to the size you want; Ingot adds the partition and the boot option and writes the stick. Ubuntu 26.10 with 4 GB took 6.0 s.</p>
+      {{downloads}}
+    </div>
+    <div class="art">{{stage:idle}}</div>
+  </div>
+</section>
+
+<section class="sec tour" id="steps" aria-labelledby="h-steps">
+  <div class="wrap">
+    <div class="tour-shot">
+      <div class="shot">
+        <img src="{{base}}img/ingot-window-persistence.webp" data-k="persist" width="1120" height="1532" loading="lazy" decoding="async" alt="Ingot with an Ubuntu 26.10 ISO on a 32 GB stick and the persistent partition slider at 8 GB, GPT for BIOS or UEFI">
+        <span class="ring" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="sec-head">
+        <h2 id="h-steps">Steps</h2>
+        <p>The same on a Mac and on Linux.</p>
+      </div>
+      <article class="step" data-ring="3.6,18.4,88.9,5.1">
+        <h3>1. Pick the ISO</h3>
+        <p>SELECT an Ubuntu, Kubuntu, Xubuntu, Linux Mint or Debian live ISO, or download one with the arrow next to SELECT.</p>
+      </article>
+      <article class="step" data-ring="3.6,24.8,92.9,10.1">
+        <h3>2. Set the size</h3>
+        <p>The slider under Boot selection appears for live ISOs Ingot recognises. The line under it says which system will keep your changes.</p>
+      </article>
+      <article class="step" data-ring="3.6,9.8,92.9,4.9">
+        <h3>3. Pick the stick</h3>
+        <p>Only removable and external drives are listed. The persistent partition takes the space you chose after the image.</p>
+      </article>
+      <article class="step" data-ring="3.6,80.9,92.9,12.4">
+        <h3>4. Press START</h3>
+        <p>Ingot writes the image with the changes below, reads it back and ejects the stick.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="changes" aria-labelledby="h-changes">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-changes">What Ingot changes</h2>
+      <ul>
+        <li>It adds <code>persistent</code> (Ubuntu and Mint) or <code>persistence</code> (Debian) to every kernel line in the boot menus inside the image, keeping each file's length, so the ISO's structures stay valid.</li>
+        <li>It adds an ext4 partition after the image, labelled <code>writable</code> for Ubuntu and Mint or <code>persistence</code> for Debian, in the image's MBR or GPT.</li>
+        <li>It builds that ext4 file system itself, without Linux tools, which is why it works the same on a Mac. A 4 GB partition costs a few MB of writing, and verify reads it back too.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="tested" aria-labelledby="h-tested">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 id="h-tested">What was tested</h2>
+      <p>Ubuntu 26.10 desktop (6.6 GB) with 4 GB of persistence was written to a 16 GB drive image in 6.0 s, with 23 MB peak memory. In QEMU as a USB stick it booted under UEFI (OVMF) with <code>persistent</code> on the kernel line. A file written in the live session was still there after powering off and booting again, this time under BIOS (SeaBIOS), and <code>e2fsck</code> found the new partition clean.</p>
+    </div>
+    <figure class="figure wide reveal">
+      <div class="frame"><img src="{{base}}img/ubuntu-persistence-after-reboot.webp" width="1200" height="132" loading="lazy" decoding="async" style="image-rendering:pixelated" alt="Ubuntu's console after the reboot under SeaBIOS: the kernel line ends with persistent, and the file written by the live session is still in the home folder"></div>
+      <figcaption>After the reboot: the kernel line carries <code>persistent</code>, and the file written in the previous live session is still there.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="which-isos" aria-labelledby="h-isos">
+  <div class="wrap">
+    <div class="prose reveal">
+      <h2 id="h-isos">Which ISOs</h2>
+      <p>Ubuntu and its flavours and Linux Mint, which use the casper live system, and Debian live ISOs. Ingot recognises them from their boot menus. Other ISOs are written byte for byte without the slider.</p>
+      <p>The stick is for booting a PC. More: <a href="{{base}}rufus-for-linux/">Rufus for Linux</a>, <a href="{{base}}rufus-for-mac/">Rufus for Mac</a>.</p>
+    </div>
+  </div>
+</section>
+
+{{faq}}

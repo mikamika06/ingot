@@ -1,0 +1,52 @@
+image: Win11_26H2_English_x64.iso (Windows x64 installer)
+target: win-gpt.img
+layout: GPT / UEFI (non CSM) / FAT32 / label "CCCOMA_X64F" / cluster default
+10:46:04 Start: Win11_26H2_English_x64.iso | GPT | UEFI (non CSM) | FAT32 | label "CCCOMA_X64F" | cluster default
+10:46:04 Windows image Win11_26H2_English_x64.iso (x64, 9041688765 bytes of files, sources/install.wim is 8155984950 bytes)
+Preparing Windows files  10.2%  2.8 GB / 8.2 GB  1.1 GB/s
+Preparing Windows files  20.1%  5.5 GB / 8.2 GB  1.2 GB/s
+Preparing Windows files  30.0%  0 B / 8.1 GB  0 B/s
+Preparing Windows files  40.8%  2.2 GB / 9.1 GB  0 B/s
+Preparing Windows files  50.2%  4.1 GB / 9.1 GB  0 B/s
+Preparing Windows files  60.4%  6.1 GB / 9.1 GB  0 B/s
+Preparing Windows files  70.7%  8.2 GB / 9.1 GB  3.7 GB/s
+Preparing Windows files  52.1%  4.0 GB / 8.1 GB  0 B/s
+Preparing Windows files  30.7%  114 MB / 7.2 GB  0 B/s
+Preparing Windows files  40.6%  1.7 GB / 7.2 GB  0 B/s
+Preparing Windows files  51.0%  3.3 GB / 7.2 GB  0 B/s
+Preparing Windows files  62.5%  5.2 GB / 7.2 GB  0 B/s
+Preparing Windows files  70.0%  6.4 GB / 7.2 GB  42.1 MB/s
+Preparing Windows files  48.0%  285 MB / 712 MB  0 B/s
+Preparing Windows files  70.6%  643 MB / 712 MB  0 B/s
+Preparing Windows files  80.0%  3.4 GB / 17.0 GB  307 MB/s
+Preparing Windows files  90.0%  10.2 GB / 17.0 GB  300 MB/s
+10:48:01 FAT32 layout: GPT partition at 1 MiB, 8192 bytes per cluster, 2094846 clusters, label "CCCOMA_X64F"
+Writing     10.2%  919 MB / 9.0 GB  1.9 GB/s
+Writing     20.0%  1.8 GB / 9.0 GB  1.9 GB/s
+Writing     31.0%  2.8 GB / 9.0 GB  2.0 GB/s
+Writing     40.8%  3.7 GB / 9.0 GB  2.0 GB/s
+Writing     50.0%  4.5 GB / 9.0 GB  2.1 GB/s
+Writing     60.7%  5.5 GB / 9.0 GB  2.1 GB/s
+Writing     70.5%  6.3 GB / 9.0 GB  2.2 GB/s
+Writing     80.3%  7.2 GB / 9.0 GB  2.2 GB/s
+Writing     90.0%  8.1 GB / 9.0 GB  2.2 GB/s
+Writing    100.0%  9.0 GB / 9.0 GB  2.1 GB/s
+10:48:05 Writing 1 extra region(s) after the main data
+Flushing...
+Verifying   10.8%  969 MB / 9.0 GB  3.4 GB/s
+Verifying   20.7%  1.9 GB / 9.0 GB  3.5 GB/s
+Verifying   33.1%  3.0 GB / 9.0 GB  3.9 GB/s
+Verifying   42.9%  3.9 GB / 9.0 GB  4.3 GB/s
+Verifying   50.6%  4.6 GB / 9.0 GB  4.7 GB/s
+Verifying   63.2%  5.7 GB / 9.0 GB  5.2 GB/s
+Verifying   71.8%  6.5 GB / 9.0 GB  5.5 GB/s
+Verifying   80.4%  7.2 GB / 9.0 GB  5.8 GB/s
+Verifying   93.4%  8.4 GB / 9.0 GB  6.1 GB/s
+Verifying  100.0%  9.0 GB / 9.0 GB  6.3 GB/s
+Done...
+
+wrote 9.0 GB in 4.27 s (2.1 GB/s)
+verified 9.0 GB in 1.43 s (6.3 GB/s), every byte matches
+digest xxh3-128 ab008c1f7e9722162d39f3216525625b
+maxrss_kb 170140
+exit 0 wall_ms 124136
