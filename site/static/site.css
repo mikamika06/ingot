@@ -200,6 +200,10 @@ section{position:relative}
 .btn{flex:1 1 100%;justify-content:center}
 .wipe .tag{font-size:.78rem;top:10px}
 .bar{font-size:.9rem}
+.sizes{grid-template-columns:minmax(0,1fr)}
+.sbar{height:auto;min-height:34px}
+.sbar span{white-space:normal;padding-top:6px;padding-bottom:6px;line-height:1.3}
+:not(pre)>code{white-space:normal;overflow-wrap:anywhere}
 }
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
