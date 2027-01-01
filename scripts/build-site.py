@@ -262,6 +262,7 @@ def render(page, pages, css, run, body):
 <style>{css}</style>
 {jsonld(page, pages)}
 <script src="{PREFIX}site.js" defer></script>
+<script data-goatcounter="https://mikamika06.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -287,6 +288,7 @@ def not_found(css):
 <meta name="robots" content="noindex">
 <link rel="icon" href="{PREFIX}favicon.svg" type="image/svg+xml">
 <style>{css}</style>
+<script data-goatcounter="https://mikamika06.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="{PREFIX}">{ICON}<span>Ingot</span></a><nav class="nav" aria-label="Main"><a href="{PREFIX}#install">Install</a><a href="{REPO}">GitHub</a></nav></div></header>
